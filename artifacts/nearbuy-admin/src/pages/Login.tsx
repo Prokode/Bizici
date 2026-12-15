@@ -77,10 +77,7 @@ export default function LoginPage() {
 
       {/* Brand panel */}
       <div
-        className="hidden lg:flex flex-col justify-between w-[45%] shrink-0 p-12 text-foreground"
-        style={{
-          background: "linear-gradient(145deg, #FFF8E9 0%, #F8EBD5 58%, #E9F1E6 100%)",
-        }}
+        className="hidden lg:flex flex-col justify-between w-[45%] shrink-0 p-12 text-foreground bg-background border-r border-border"
       >
         <div className="flex items-center gap-3">
           <img

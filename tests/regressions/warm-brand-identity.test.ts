@@ -21,10 +21,10 @@ function contrast(a: string, b: string) {
   return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
 }
 
-test("client and seller share the approved cream/terracotta identity", () => {
+test("client and seller share the approved white/terracotta identity", () => {
   assert.deepEqual(client, seller);
-  assert.equal(client.light.background, "#FFF8E9");
-  assert.equal(client.light.card, "#FFFDF7");
+  assert.equal(client.light.background, "#FFFFFF");
+  assert.equal(client.light.card, "#FFFFFF");
   assert.equal(client.light.primary, "#B94F35");
   assert.equal(client.dark.background, "#211C18");
   assert.equal(client.radius, 18);

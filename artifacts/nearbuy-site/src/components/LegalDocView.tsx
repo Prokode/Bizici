@@ -15,8 +15,8 @@ export function LegalDocView({
   const { t } = useTranslation();
 
   return (
-    <div className="min-h-[100dvh] flex flex-col bg-[#FFF8E9] text-[#26392F]">
-      <header className="px-6 py-5 flex items-center justify-between border-b border-[#E1D6C4]">
+    <div className="min-h-[100dvh] flex flex-col bg-white text-[#26392F]">
+      <header className="px-6 py-5 flex items-center justify-between border-b border-[#E6E0D8]">
         <Link href="/" className="flex items-center gap-3">
           <NearBuyLogo size={36} />
           <span className="text-xl font-bold tracking-tight">
@@ -74,7 +74,7 @@ export function LegalDocView({
             ))}
           </div>
 
-          <div className="mt-12 rounded-[18px] border border-[#D9CDB9] bg-[#F6EFDF] p-4 text-sm text-[#26392F]">
+          <div className="mt-12 rounded-[18px] border border-[#E6E0D8] bg-neutral-50 p-4 text-sm text-[#26392F]">
             <p>
               <strong>{t("legal.contactTitle")}</strong>
             </p>

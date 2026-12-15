@@ -8,11 +8,11 @@ const colors = {
     text: "#26392F",
     tint: "#B94F35",
 
-    background: "#FFF8E9",
+    background: "#FFFFFF",
     foreground: "#26392F",
     brandGreen: "#2F6246",
 
-    card: "#FFFDF7",
+    card: "#FFFFFF",
     cardForeground: "#26392F",
 
     primary: "#B94F35",
@@ -21,22 +21,22 @@ const colors = {
     secondary: "#634D3D",
     secondaryForeground: "#ffffff",
 
-    muted: "#F6ECDB",
+    muted: "#F7F5F2",
     mutedForeground: "#786A58",
 
-    accent: "#F8EAD7",
+    accent: "#FDF1EB",
     accentForeground: "#9A402D",
 
     destructive: "#B5332E",
     destructiveForeground: "#ffffff",
 
-    border: "#E6D8C3",
-    input: "#C9B89F",
+    border: "#E6E0D8",
+    input: "#D0C7BC",
 
     success: "#2B785E",
     successForeground: "#ffffff",
     warning: "#8B5A19",
-    warningForeground: "#FFF8E9",
+    warningForeground: "#FFFFFF",
     overlay: "rgba(38, 30, 24, 0.55)",
     shadow: "#7D4B26",
     onImage: "#FFFFFF",

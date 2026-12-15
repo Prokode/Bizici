@@ -132,7 +132,7 @@ export function AdminLayout({ children }: { children: ReactNode }) {
                     "border border-transparent",
                     active
                        ? "bg-[#E6EFE5] text-[#26392F] border-[#D6E4D5]"
-                       : "text-foreground/75 hover:bg-[#F2EBDD] hover:text-foreground",
+                       : "text-foreground/75 hover:bg-muted hover:text-foreground",
                   )}
                   style={active ? { borderLeft: "3px solid #B94F35", paddingLeft: "calc(0.75rem - 2px)" } : {}}
                 >
@@ -171,7 +171,7 @@ export function AdminLayout({ children }: { children: ReactNode }) {
           </div>
           <Button
             variant="ghost"
-            className="w-full justify-start text-foreground/75 hover:text-foreground hover:bg-[#F2EBDD] border-0"
+            className="w-full justify-start text-foreground/75 hover:text-foreground hover:bg-muted border-0"
             onClick={logout}
             data-testid="button-logout"
           >

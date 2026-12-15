@@ -20,7 +20,7 @@ export function SiteHeader() {
       className={
         "sticky top-0 z-50 transition-all duration-300 " +
         (scrolled
-          ? "border-b border-[#E1D6C4]/80 bg-[#FFF8E9]/90 backdrop-blur-xl shadow-sm"
+          ? "border-b border-[#E6E0D8]/80 bg-white/95 backdrop-blur-xl shadow-sm"
           : "border-b border-transparent bg-transparent")
       }
     >

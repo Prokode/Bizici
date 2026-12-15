@@ -12,7 +12,7 @@
     "splash": {
       "image": "./assets/images/icibiz-mark.png",
       "resizeMode": "contain",
-      "backgroundColor": "#FFF8E9"
+      "backgroundColor": "#FFFFFF"
     },
     "ios": {
       "supportsTablet": false,

@@ -86,8 +86,8 @@ export default function DeleteAccountPage() {
   ];
 
   return (
-    <div className="min-h-[100dvh] flex flex-col bg-[#FFF8E9] text-[#26392F]">
-      <header className="px-6 py-5 flex items-center justify-between border-b border-[#E1D6C4]">
+    <div className="min-h-[100dvh] flex flex-col bg-white text-[#26392F]">
+      <header className="px-6 py-5 flex items-center justify-between border-b border-[#E6E0D8]">
         <Link href="/" className="flex items-center gap-3">
           <NearBuyLogo size={36} />
           <span className="text-xl font-bold tracking-tight"><span style={{ color: "#2F6246" }}>ici</span><span style={{ color: "#B94F35" }}>Biz</span></span>
@@ -115,7 +115,7 @@ export default function DeleteAccountPage() {
             />
           </p>
 
-          <div className="mt-6 rounded-[18px] border border-[#D9CDB9] bg-[#F6EFDF] p-4 text-sm text-[#26392F]">
+          <div className="mt-6 rounded-[18px] border border-[#E6E0D8] bg-neutral-50 p-4 text-sm text-[#26392F]">
             <p className="font-semibold text-[#26392F]">
               {t("deletion.afterTitle")}
             </p>
@@ -147,7 +147,7 @@ export default function DeleteAccountPage() {
                 disabled={submitting}
                 required
                 maxLength={200}
-                className="mt-1 block w-full rounded-[14px] border border-[#D9CDB9] bg-[#FFFDF7] px-3 py-2 text-base shadow-sm focus:border-[#B94F35] focus:outline-none focus:ring-2 focus:ring-[#B94F35]/30 disabled:bg-[#F1EBDD]"
+                className="mt-1 block w-full rounded-[14px] border border-[#D9CDB9] bg-white px-3 py-2 text-base shadow-sm focus:border-[#B94F35] focus:outline-none focus:ring-2 focus:ring-[#B94F35]/30 disabled:bg-[#F1EBDD]"
                 data-testid="input-full-name"
               />
             </div>
@@ -167,7 +167,7 @@ export default function DeleteAccountPage() {
                 disabled={submitting}
                 required
                 maxLength={320}
-                className="mt-1 block w-full rounded-[14px] border border-[#D9CDB9] bg-[#FFFDF7] px-3 py-2 text-base shadow-sm focus:border-[#B94F35] focus:outline-none focus:ring-2 focus:ring-[#B94F35]/30 disabled:bg-[#F1EBDD]"
+                className="mt-1 block w-full rounded-[14px] border border-[#D9CDB9] bg-white px-3 py-2 text-base shadow-sm focus:border-[#B94F35] focus:outline-none focus:ring-2 focus:ring-[#B94F35]/30 disabled:bg-[#F1EBDD]"
                 data-testid="input-email"
               />
               <p className="mt-1 text-xs text-neutral-500">
@@ -183,7 +183,7 @@ export default function DeleteAccountPage() {
                 {accountOptions.map((opt) => (
                   <label
                     key={opt.value}
-                    className="flex items-start gap-3 rounded-[14px] border border-[#E1D6C4] bg-[#FFFDF7] p-3 hover:border-[#B94F35] cursor-pointer"
+                    className="flex items-start gap-3 rounded-[14px] border border-[#E1D6C4] bg-white p-3 hover:border-[#B94F35] cursor-pointer"
                   >
                     <input
                       type="radio"
@@ -220,7 +220,7 @@ export default function DeleteAccountPage() {
                 disabled={submitting}
                 maxLength={2000}
                 rows={4}
-                className="mt-1 block w-full rounded-[14px] border border-[#D9CDB9] bg-[#FFFDF7] px-3 py-2 text-base shadow-sm focus:border-[#B94F35] focus:outline-none focus:ring-2 focus:ring-[#B94F35]/30 disabled:bg-[#F1EBDD]"
+                className="mt-1 block w-full rounded-[14px] border border-[#D9CDB9] bg-white px-3 py-2 text-base shadow-sm focus:border-[#B94F35] focus:outline-none focus:ring-2 focus:ring-[#B94F35]/30 disabled:bg-[#F1EBDD]"
                 data-testid="input-reason"
               />
               <p className="mt-1 text-xs text-neutral-500">
@@ -228,7 +228,7 @@ export default function DeleteAccountPage() {
               </p>
             </div>
 
-            <label className="flex items-start gap-3 rounded-[14px] border border-[#E1D6C4] bg-[#F6EFDF] p-3 cursor-pointer">
+            <label className="flex items-start gap-3 rounded-[14px] border border-[#E6E0D8] bg-neutral-50 p-3 cursor-pointer">
               <input
                 type="checkbox"
                 checked={confirmed}

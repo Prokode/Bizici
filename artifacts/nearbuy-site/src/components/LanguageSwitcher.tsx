@@ -7,7 +7,7 @@ export function LanguageSwitcher() {
 
   return (
     <div
-      className="inline-flex items-center gap-1 rounded-full border border-[#D9CDB9] bg-[#FFFDF7] p-0.5 shadow-sm"
+      className="inline-flex items-center gap-1 rounded-full border border-[#E6E0D8] bg-white p-0.5 shadow-sm"
       role="group"
       aria-label={t("nav.language")}
     >

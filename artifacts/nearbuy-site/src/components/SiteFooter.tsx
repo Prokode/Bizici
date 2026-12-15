@@ -5,7 +5,7 @@ import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 export function SiteFooter() {
   const { t } = useTranslation();
   return (
-    <footer className="border-t border-[#E1D6C4] bg-[#F6EFDF] px-6 py-10">
+    <footer className="border-t border-[#E6E0D8] bg-white px-6 py-10">
       <div className="max-w-5xl mx-auto flex flex-col md:flex-row md:items-center md:justify-between gap-6">
         <div>
           <p className="text-sm text-neutral-700 font-semibold">

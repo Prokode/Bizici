@@ -25,7 +25,7 @@ export default function HomePage() {
   const trust = [t("hero.trust1"), t("hero.trust2"), t("hero.trust3")];
 
   return (
-    <div className="min-h-[100dvh] flex flex-col bg-[#FFF8E9] text-[#26392F]">
+    <div className="min-h-[100dvh] flex flex-col bg-white text-[#26392F]">
       <SiteHeader />
 
       <main className="flex-1">
@@ -76,7 +76,7 @@ export default function HomePage() {
                   </a>
                   <a
                     href="#features"
-                    className="inline-flex items-center justify-center rounded-full border border-[#D9CDB9] bg-[#FFFDF7] px-7 py-3.5 text-base font-semibold text-[#26392F] transition-colors hover:border-[#B94F35]"
+                    className="inline-flex items-center justify-center rounded-full border border-[#D9CDB9] bg-white px-7 py-3.5 text-base font-semibold text-[#26392F] transition-colors hover:border-[#B94F35]"
                   >
                     {t("hero.ctaLearn")}
                   </a>
@@ -114,7 +114,7 @@ export default function HomePage() {
         </section>
 
         {/* ---------- FEATURES ---------- */}
-        <section id="features" className="bg-[#F6EFDF] px-6 py-20 md:py-28">
+        <section id="features" className="border-y border-neutral-100 bg-white px-6 py-20 md:py-28">
           <div className="mx-auto max-w-6xl">
             <Reveal className="mx-auto max-w-2xl text-center">
               <h2 className="text-3xl font-extrabold tracking-tight md:text-4xl" style={{ color: INK }}>
@@ -126,7 +126,7 @@ export default function HomePage() {
             <div className="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
               {features.map((f, i) => (
                 <Reveal key={f.title} delay={i * 0.07}>
-                  <div className="group h-full rounded-[1.25rem] border border-[#E1D6C4] bg-[#FFFDF7] p-6 shadow-sm transition-all hover:-translate-y-1 hover:shadow-xl">
+                  <div className="group h-full rounded-[1.25rem] border border-[#E6E0D8] bg-white p-6 shadow-sm transition-all hover:-translate-y-1 hover:shadow-xl">
                     <div
                       className="flex h-12 w-12 items-center justify-center rounded-2xl transition-transform group-hover:scale-110"
                       style={{ backgroundColor: f.bg }}
@@ -179,7 +179,7 @@ export default function HomePage() {
         </section>
 
         {/* ---------- TWO-SIDED ---------- */}
-        <section id="how" className="bg-[#F6EFDF] px-6 py-20 md:py-28">
+        <section id="how" className="border-y border-neutral-100 bg-white px-6 py-20 md:py-28">
           <div className="mx-auto max-w-6xl">
             <Reveal className="mx-auto max-w-2xl text-center">
               <h2 className="text-3xl font-extrabold tracking-tight md:text-4xl" style={{ color: INK }}>
@@ -190,7 +190,7 @@ export default function HomePage() {
 
             <div className="mt-14 grid gap-6 md:grid-cols-2">
               <Reveal>
-                <div className="h-full rounded-[1.25rem] border border-[#E1D6C4] bg-[#FFFDF7] p-8 shadow-sm">
+                <div className="h-full rounded-[1.25rem] border border-[#E6E0D8] bg-white p-8 shadow-sm">
                   <span className="inline-flex rounded-full bg-[#F8E8DA] px-3 py-1 text-xs font-bold text-[#873722]">
                     <><span className="text-[#2F6246]">ici</span><span className="text-[#B94F35]">Biz</span></>
                   </span>
