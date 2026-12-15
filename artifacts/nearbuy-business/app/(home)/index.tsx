@@ -126,19 +126,68 @@ export default function ShopListScreen() {
         ListHeaderComponent={
           <View>
             <View style={styles.headerRow}>
-              <View style={{ flex: 1, minWidth: 0 }}>
-                <View style={{ flexDirection: "row", alignItems: "center", gap: 8, marginBottom: 8 }}>
+                <View style={styles.brandLockup}>
                   <BrandLogo size={18} />
-                  <Text style={[styles.eyebrow, { color: colors.primary, fontFamily: "PlusJakartaSans_700Bold" }]}>Pro</Text>
-                </View>
-                <Text style={[styles.title, { color: colors.foreground, fontFamily: "PlusJakartaSans_700Bold" }]}>{t("shopList.heading")}</Text>
-                <Text style={[styles.subtitle, { color: colors.mutedForeground, fontFamily: "PlusJakartaSans_400Regular" }]}>{t("shopList.subtitle")}</Text>
+                  <Text
+                    style={[
+                      styles.proBadge,
+                      {
+                        backgroundColor: colors.accent,
+                        color: colors.accentForeground,
+                        fontFamily: "PlusJakartaSans_700Bold",
+                      },
+                    ]}
+                  >
+                    Pro
+                  </Text>
               </View>
               <View style={styles.headerActions}>
-                <TouchableOpacity onPress={openProfile} accessibilityRole="button" accessibilityLabel={t("nav.profile")} hitSlop={8} style={[styles.securityBtn, { backgroundColor: colors.secondary, borderColor: colors.border }]} testID="profile-open"><Feather name="user" size={22} color={colors.secondaryForeground} /></TouchableOpacity>
-                <Text style={{ color: colors.foreground, fontSize: 12 }}>{t("nav.profile")}</Text>
+                  <TouchableOpacity
+                    onPress={openProfile}
+                    accessibilityRole="button"
+                    accessibilityLabel={t("nav.profile")}
+                    hitSlop={8}
+                    style={[
+                      styles.securityBtn,
+                      { backgroundColor: colors.card, borderColor: colors.border },
+                    ]}
+                    testID="profile-open"
+                  >
+                    <Feather name="user" size={22} color={colors.brandNavy} />
+                  </TouchableOpacity>
+                  <Text style={{ color: colors.mutedForeground, fontSize: 11 }}>
+                    {t("nav.profile")}
+                  </Text>
               </View>
             </View>
+              <View style={[styles.headerHero, { backgroundColor: colors.brandNavy }]}>
+                <View pointerEvents="none" style={styles.heroOrbit} />
+                <View pointerEvents="none" style={styles.heroOrbitInner} />
+                <Text
+                  style={[
+                    styles.eyebrow,
+                    { color: "#F7C778", fontFamily: "PlusJakartaSans_700Bold" },
+                  ]}
+                >
+                  {t("shopList.eyebrow")}
+                </Text>
+                <Text
+                  style={[
+                    styles.title,
+                    { color: "#FFFFFF", fontFamily: "PlusJakartaSans_700Bold" },
+                  ]}
+                >
+                  {t("shopList.heading")}
+                </Text>
+                <Text
+                  style={[
+                    styles.subtitle,
+                    { color: "#E3E9F2", fontFamily: "PlusJakartaSans_400Regular" },
+                  ]}
+                >
+                  {t("shopList.subtitle")}
+                </Text>
+              </View>
             {inviteCount > 0 ? (
               <TouchableOpacity activeOpacity={0.86} onPress={() => router.push("/(home)/invitations")} style={[styles.inviteCard, { backgroundColor: colors.accent, borderColor: colors.primary }]} testID="shop-list-invitations">
                 <View style={[styles.inviteIcon, { backgroundColor: colors.primary }]}><Feather name="mail" size={18} color={colors.primaryForeground} /></View>
@@ -161,10 +210,15 @@ const styles = StyleSheet.create({
   container: { flex: 1 },
   centered: { alignItems: "center", justifyContent: "center", paddingHorizontal: 30 },
   content: { paddingHorizontal: 18 },
-  headerRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 28, gap: 12 },
-  eyebrow: { fontSize: 12, letterSpacing: 1.2, textTransform: "uppercase", marginBottom: 8 },
-  title: { fontSize: 30, lineHeight: 36, letterSpacing: -0.7 },
-  subtitle: { fontSize: 14, lineHeight: 21, marginTop: 8 },
+  headerRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 16, gap: 12 },
+  brandLockup: { flexDirection: "row", alignItems: "center", gap: 10 },
+  proBadge: { fontSize: 10, letterSpacing: 0.8, textTransform: "uppercase", paddingHorizontal: 9, paddingVertical: 5, borderRadius: 999, overflow: "hidden" },
+  headerHero: { position: "relative", overflow: "hidden", borderRadius: 24, padding: 18, marginBottom: 18, minHeight: 148 },
+  heroOrbit: { position: "absolute", width: 150, height: 150, borderRadius: 75, borderWidth: 1, borderColor: "rgba(255,255,255,0.12)", top: -55, right: -42 },
+  heroOrbitInner: { position: "absolute", width: 112, height: 112, borderRadius: 56, borderWidth: 1, borderColor: "rgba(255,255,255,0.08)", top: -35, right: -22 },
+  eyebrow: { fontSize: 10, letterSpacing: 1.2, textTransform: "uppercase", marginBottom: 10 },
+  title: { fontSize: 27, lineHeight: 33, letterSpacing: -0.7 },
+  subtitle: { fontSize: 13, lineHeight: 19, marginTop: 8, maxWidth: 270 },
   brandMark: { width: 44, height: 44, borderRadius: 15, alignItems: "center", justifyContent: "center" },
   brandText: { fontSize: 22 },
   headerActions: { alignItems: "center", gap: 10 },

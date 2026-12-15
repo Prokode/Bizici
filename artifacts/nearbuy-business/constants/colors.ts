@@ -1,12 +1,12 @@
 /**
- * Approved “Chaleur & proximité” identity, shared verbatim by both apps.
- * Terracotta is the UI accent; green identifies “ici” in the brand wordmark.
+ * Approved “Marché solaire” identity, shared verbatim by both apps.
+ * Keep white surfaces; use accessible orange, navy, and green for emphasis.
  */
 
 const colors = {
   light: {
     text: "#26392F",
-    tint: "#B94F35",
+    tint: "#C84E20",
 
     background: "#FFFFFF",
     foreground: "#26392F",
@@ -15,25 +15,25 @@ const colors = {
     card: "#FFFFFF",
     cardForeground: "#26392F",
 
-    primary: "#B94F35",
+    primary: "#C84E20",
     primaryForeground: "#ffffff",
 
-    secondary: "#634D3D",
+    secondary: "#1B2A5C",
     secondaryForeground: "#ffffff",
 
     muted: "#F7F5F2",
-    mutedForeground: "#786A58",
+    mutedForeground: "#6F6255",
 
-    accent: "#FDF1EB",
-    accentForeground: "#9A402D",
+    accent: "#FFF0E4",
+    accentForeground: "#853A1E",
 
     destructive: "#B5332E",
     destructiveForeground: "#ffffff",
 
-    border: "#E6E0D8",
+    border: "#E9E1D6",
     input: "#D0C7BC",
 
-    success: "#2B785E",
+    success: "#2F6246",
     successForeground: "#ffffff",
     warning: "#8B5A19",
     warningForeground: "#FFFFFF",
@@ -53,10 +53,10 @@ const colors = {
     card: "#2D251F",
     cardForeground: "#FFF4E4",
 
-    primary: "#F2A58A",
+    primary: "#F3A06B",
     primaryForeground: "#2C1B14",
 
-    secondary: "#D4BA9D",
+    secondary: "#A4B4DD",
     secondaryForeground: "#211C18",
 
     muted: "#3A3027",
@@ -71,7 +71,7 @@ const colors = {
     border: "#544537",
     input: "#8E7962",
 
-    success: "#93CDB0",
+    success: "#A9D6B8",
     successForeground: "#16291F",
     warning: "#E5BB73",
     warningForeground: "#2D2110",

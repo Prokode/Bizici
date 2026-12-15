@@ -21,16 +21,18 @@ function contrast(a: string, b: string) {
   return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
 }
 
-test("client and seller share the approved white/terracotta identity", () => {
+test("client and seller share the approved white/solar identity", () => {
   assert.deepEqual(client, seller);
   assert.equal(client.light.background, "#FFFFFF");
   assert.equal(client.light.card, "#FFFFFF");
-  assert.equal(client.light.primary, "#B94F35");
+  assert.equal(client.light.primary, "#C84E20");
+  assert.equal(client.light.secondary, "#1B2A5C");
+  assert.equal(client.light.brandGreen, "#2F6246");
   assert.equal(client.dark.background, "#211C18");
   assert.equal(client.radius, 18);
 });
 
-test("warm light and dark palettes keep text and action labels readable", () => {
+test("solar light and dark palettes keep text and action labels readable", () => {
   for (const palette of [client.light, client.dark]) {
     for (const [ink, surface] of [
       [palette.foreground, palette.background],
@@ -78,4 +80,20 @@ test("search filter chips do not stretch into the available results space", () =
   const search = source("nearbuy", "app/(tabs)/search.tsx");
   assert.match(search, /chipsScroll: \{ flexGrow: 0,/);
   assert.match(search, /chipsRow: \{[^}]*alignItems: "center"/);
+});
+
+test("map shop cards fit the phone width and stay inside the tray", () => {
+  const map = source("nearbuy", "app/(tabs)/index.tsx");
+  assert.match(map, /useWindowDimensions/);
+  assert.match(map, /Math\.max\(180, Math\.min\(286, windowWidth - 88\)\)/);
+  assert.match(map, /overflow: "hidden"/);
+});
+
+test("seller shop list uses the solar hero with real localized content", () => {
+  const shops = source("nearbuy-business", "app/(home)/index.tsx");
+  assert.match(shops, /styles\.headerHero/);
+  assert.match(shops, /backgroundColor: colors\.brandNavy/);
+  assert.match(shops, /t\("shopList\.eyebrow"\)/);
+  assert.match(shops, /t\("shopList\.heading"\)/);
+  assert.match(shops, /getListShopsQueryOptions/);
 });
