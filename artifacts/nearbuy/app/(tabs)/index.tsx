@@ -10,6 +10,7 @@ import {
   Text,
   TextInput,
   View,
+  useWindowDimensions,
 } from "react-native";
 import { useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -57,6 +58,7 @@ export default function MapTab() {
   const colors = useColors();
   const themeScheme = useThemeScheme();
   const insets = useSafeAreaInsets();
+  const { width: windowWidth } = useWindowDimensions();
   const router = useRouter();
   const { t } = useTranslation();
   const [region, setRegion] = useState<Region | null>(
@@ -214,6 +216,7 @@ export default function MapTab() {
       [...filteredShops].sort((a, b) => a.distanceMeters - b.distanceMeters),
     [filteredShops],
   );
+  const trayCardWidth = Math.max(180, Math.min(286, windowWidth - 88));
 
   // When the active filter changes, drop any selection that no longer matches
   // so we don't leave a stale bottom sheet hanging over a hidden marker.
@@ -354,6 +357,7 @@ export default function MapTab() {
                   style={({ pressed }) => [
                     styles.trayCard,
                     {
+                      width: trayCardWidth,
                       backgroundColor: colors.card,
                       borderColor: colors.border,
                       opacity: pressed ? 0.78 : 1,
@@ -1064,6 +1068,7 @@ const styles = StyleSheet.create({
     position: "absolute",
     left: 12,
     right: 12,
+    overflow: "hidden",
     paddingTop: 14,
     paddingBottom: 10,
     borderRadius: 26,
