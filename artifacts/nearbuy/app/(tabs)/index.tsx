@@ -645,19 +645,19 @@ export default function MapTab() {
           {
             top: insets.top + 32,
             right: Platform.OS !== "web" ? 72 : 16,
-            backgroundColor: mapChromeBackground,
-            borderColor: mapChromeBackground,
+            backgroundColor: colors.primary,
+            borderColor: colors.primary,
             shadowColor: colors.foreground,
           },
         ]}
       >
-        <Feather name="search" size={20} color={mapChromeForeground} />
+        <Feather name="search" size={20} color={colors.primaryForeground} />
         <TextInput
           value={query}
           onChangeText={setQuery}
           placeholder={t("map.searchPlaceholder")}
-          placeholderTextColor={themeScheme === "dark" ? colors.mutedForeground : colors.secondaryForeground}
-          style={[styles.searchInput, { color: mapChromeForeground }]}
+          placeholderTextColor={colors.primaryForeground}
+          style={[styles.searchInput, { color: colors.primaryForeground }]}
           returnKeyType="search"
           onSubmitEditing={onSubmitSearch}
         />
@@ -680,7 +680,7 @@ export default function MapTab() {
             styles.modeButton,
             {
               top: insets.top + 32,
-              backgroundColor: mapChromeBackground,
+              backgroundColor: colors.primary,
               shadowColor: colors.foreground,
             },
           ]}
@@ -688,7 +688,7 @@ export default function MapTab() {
           <Feather
             name={viewMode === "map" ? "list" : "map"}
             size={19}
-            color={mapChromeForeground}
+            color={colors.primaryForeground}
           />
         </Pressable>
       )}
@@ -822,7 +822,7 @@ export default function MapTab() {
               style={[
                 styles.filterItem,
                 active && {
-                  backgroundColor: themeScheme === "dark" ? colors.primary : colors.card,
+                  backgroundColor: colors.card,
                 },
               ]}
             >
@@ -831,8 +831,8 @@ export default function MapTab() {
                 size={13}
                 color={
                   active
-                    ? themeScheme === "dark" ? colors.primaryForeground : colors.brandNavy
-                    : mapChromeForeground
+                    ? colors.foreground
+                    : colors.primaryForeground
                 }
               />
               <Text
@@ -840,8 +840,8 @@ export default function MapTab() {
                   styles.filterLabel,
                   {
                     color: active
-                      ? themeScheme === "dark" ? colors.primaryForeground : colors.brandNavy
-                      : mapChromeForeground,
+                      ? colors.foreground
+                      : colors.primaryForeground,
                     fontWeight: active ? "700" : "500",
                   },
                 ]}

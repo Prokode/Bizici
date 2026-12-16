@@ -100,6 +100,21 @@ test("map fills the top behind floating controls and preserves bottom tabs", () 
   }
 });
 
+test("map search uses terracotta while category filters stay navy", () => {
+  const map = source("nearbuy", "app/(tabs)/index.tsx");
+  const searchControls = map.slice(
+    map.indexOf("styles.searchWrap,"),
+    map.indexOf("styles.statusPill,"),
+  );
+  const filterControls = map.slice(map.indexOf("styles.filterPill,"));
+  assert.match(searchControls, /backgroundColor: colors\.primary/);
+  assert.match(searchControls, /borderColor: colors\.primary/);
+  assert.match(searchControls, /color=\{colors\.primaryForeground\}/);
+  assert.match(filterControls, /backgroundColor: mapChromeBackground/);
+  assert.match(filterControls, /active && \{\s*backgroundColor: colors\.card/);
+  assert.match(filterControls, /colors\.primaryForeground/);
+});
+
 test("seller shop list uses the solar hero with real localized content", () => {
   const shops = source("nearbuy-business", "app/(home)/index.tsx");
   assert.match(shops, /styles\.headerHero/);
