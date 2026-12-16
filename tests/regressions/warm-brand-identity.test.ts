@@ -106,10 +106,15 @@ test("map search uses terracotta while category filters stay navy", () => {
     map.indexOf("styles.searchWrap,"),
     map.indexOf("styles.statusPill,"),
   );
+  const statusControls = map.slice(
+    map.indexOf("styles.statusPill,"),
+    map.indexOf("<Modal"),
+  );
   const filterControls = map.slice(map.indexOf("styles.filterPill,"));
   assert.match(searchControls, /backgroundColor: colors\.primary/);
   assert.match(searchControls, /borderColor: colors\.primary/);
   assert.match(searchControls, /color=\{colors\.primaryForeground\}/);
+  assert.match(statusControls, /color=\{mapChromeForeground\}/);
   assert.match(filterControls, /backgroundColor: mapChromeBackground/);
   assert.match(filterControls, /active && \{\s*backgroundColor: colors\.card/);
   assert.match(filterControls, /colors\.primaryForeground/);

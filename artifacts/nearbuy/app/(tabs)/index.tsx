@@ -704,9 +704,9 @@ export default function MapTab() {
         ]}
       >
         {loadingShops || !center ? (
-          <ActivityIndicator size="small" color={colors.primary} />
+          <ActivityIndicator size="small" color={mapChromeForeground} />
         ) : (
-          <Feather name="navigation" size={14} color={colors.primary} />
+          <Feather name="navigation" size={14} color={mapChromeForeground} />
         )}
         <Text style={[styles.statusText, { color: mapChromeForeground }]}>
           {!center
