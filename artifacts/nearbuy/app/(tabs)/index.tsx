@@ -16,11 +16,11 @@ import { useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import * as Location from "expo-location";
 import { Feather } from "@expo/vector-icons";
+import { StatusBar } from "expo-status-bar";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 
 import { useColors, useThemeScheme } from "@/hooks/useColors";
-import { BrandLogo } from "@/components/BrandLogo";
 import { useCurrency } from "@/contexts/CurrencyContext";
 import { fetchNearbyShops, type PublicShop } from "@/lib/api/shops";
 import { ProductPhoto } from "@/components/ProductPhoto";
@@ -61,6 +61,8 @@ export default function MapTab() {
   const { width: windowWidth } = useWindowDimensions();
   const router = useRouter();
   const { t } = useTranslation();
+  const mapChromeBackground = themeScheme === "dark" ? colors.card : colors.brandNavy;
+  const mapChromeForeground = themeScheme === "dark" ? colors.foreground : colors.onImage;
   const [region, setRegion] = useState<Region | null>(
     Platform.OS === "web" ? FALLBACK_REGION : null,
   );
@@ -242,7 +244,7 @@ export default function MapTab() {
             initialRegion={region}
             userInterfaceStyle={themeScheme}
             mapPadding={{
-              top: insets.top + 202,
+              top: insets.top + 228,
               bottom: insets.bottom + 172,
               left: 0,
               right: 0,
@@ -295,7 +297,7 @@ export default function MapTab() {
           <View
             style={[
               styles.zoomControls,
-              { top: insets.top + 207, backgroundColor: colors.card, borderColor: colors.border },
+                { top: insets.top + 236, backgroundColor: mapChromeBackground, borderColor: mapChromeBackground },
             ]}
           >
             <Pressable
@@ -305,7 +307,7 @@ export default function MapTab() {
               onPress={() => zoomMap(0.5)}
               style={({ pressed }) => [styles.zoomButton, { opacity: pressed ? 0.5 : 1 }]}
             >
-              <Feather name="plus" size={22} color={colors.foreground} />
+              <Feather name="plus" size={22} color={mapChromeForeground} />
             </Pressable>
             <View style={{ height: 1, backgroundColor: colors.border }} />
             <Pressable
@@ -315,7 +317,7 @@ export default function MapTab() {
               onPress={() => zoomMap(2)}
               style={({ pressed }) => [styles.zoomButton, { opacity: pressed ? 0.5 : 1 }]}
             >
-              <Feather name="minus" size={22} color={colors.foreground} />
+              <Feather name="minus" size={22} color={mapChromeForeground} />
             </Pressable>
           </View>
           <View
@@ -630,47 +632,32 @@ export default function MapTab() {
         />
       )}
 
-      <View
-        pointerEvents="none"
-        style={[
-          styles.headerBackdrop,
-          { height: insets.top + 153, backgroundColor: colors.background, borderColor: colors.border },
-        ]}
-      />
-      <View style={[styles.brandHeader, { top: insets.top + 8 }]}>
-        <BrandLogo size={18} />
-        <View style={{ flex: 1 }}>
-          <Text style={[styles.brandEyebrow, { color: colors.primary }]}>{t("map.nearbyEyebrow")}</Text>
-          <Text style={[styles.brandLocation, { color: colors.foreground }]}>{t("map.nearbyTitle")}</Text>
-        </View>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={t("map.photoSearch")}
-          onPress={() => router.push("/(tabs)/camera")}
-          style={[styles.photoButton, { backgroundColor: colors.accent }]}
-        >
-          <Feather name="camera" size={18} color={colors.primary} />
-        </Pressable>
-      </View>
+      {Platform.OS !== "web" ? (
+        <StatusBar
+          style={themeScheme === "dark" ? "light" : "dark"}
+          translucent
+          backgroundColor="transparent"
+        />
+      ) : null}
       <View
         style={[
           styles.searchWrap,
           {
-            top: insets.top + 53,
+            top: insets.top + 32,
             right: Platform.OS !== "web" ? 72 : 16,
-            backgroundColor: colors.card,
-            borderColor: colors.border,
+            backgroundColor: mapChromeBackground,
+            borderColor: mapChromeBackground,
             shadowColor: colors.foreground,
           },
         ]}
       >
-        <Feather name="search" size={20} color={colors.primary} />
+        <Feather name="search" size={20} color={mapChromeForeground} />
         <TextInput
           value={query}
           onChangeText={setQuery}
           placeholder={t("map.searchPlaceholder")}
-          placeholderTextColor={colors.mutedForeground}
-          style={[styles.searchInput, { color: colors.foreground }]}
+          placeholderTextColor={themeScheme === "dark" ? colors.mutedForeground : colors.secondaryForeground}
+          style={[styles.searchInput, { color: mapChromeForeground }]}
           returnKeyType="search"
           onSubmitEditing={onSubmitSearch}
         />
@@ -692,8 +679,8 @@ export default function MapTab() {
           style={[
             styles.modeButton,
             {
-              top: insets.top + 53,
-              backgroundColor: colors.primary,
+              top: insets.top + 32,
+              backgroundColor: mapChromeBackground,
               shadowColor: colors.foreground,
             },
           ]}
@@ -701,7 +688,7 @@ export default function MapTab() {
           <Feather
             name={viewMode === "map" ? "list" : "map"}
             size={19}
-            color={colors.primaryForeground}
+            color={mapChromeForeground}
           />
         </Pressable>
       )}
@@ -710,9 +697,9 @@ export default function MapTab() {
         style={[
           styles.statusPill,
           {
-            top: insets.top + 108,
-            backgroundColor: colors.card,
-            borderColor: colors.border,
+            top: insets.top + 120,
+            backgroundColor: mapChromeBackground,
+            borderColor: mapChromeBackground,
           },
         ]}
       >
@@ -721,7 +708,7 @@ export default function MapTab() {
         ) : (
           <Feather name="navigation" size={14} color={colors.primary} />
         )}
-        <Text style={[styles.statusText, { color: colors.foreground }]}>
+        <Text style={[styles.statusText, { color: mapChromeForeground }]}>
           {!center
             ? t("map.locating")
             : loadingShops
@@ -787,7 +774,7 @@ export default function MapTab() {
           style={[
             styles.errorBanner,
             {
-            top: insets.top + 157,
+          top: insets.top + 224,
               backgroundColor: colors.destructive,
             },
           ]}
@@ -817,9 +804,9 @@ export default function MapTab() {
         style={[
           styles.filterPill,
           {
-            top: insets.top + 158,
-            backgroundColor: colors.card,
-            borderColor: colors.border,
+            top: insets.top + 175,
+            backgroundColor: mapChromeBackground,
+            borderColor: mapChromeBackground,
           },
         ]}
         pointerEvents="box-none"
@@ -834,21 +821,27 @@ export default function MapTab() {
               onPress={() => setFilter(f)}
               style={[
                 styles.filterItem,
-                active && { backgroundColor: colors.primary },
+                active && {
+                  backgroundColor: themeScheme === "dark" ? colors.primary : colors.card,
+                },
               ]}
             >
               <Feather
                 name={icon}
                 size={13}
-                color={active ? colors.primaryForeground : colors.mutedForeground}
+                color={
+                  active
+                    ? themeScheme === "dark" ? colors.primaryForeground : colors.brandNavy
+                    : mapChromeForeground
+                }
               />
               <Text
                 style={[
                   styles.filterLabel,
                   {
                     color: active
-                      ? colors.primaryForeground
-                      : colors.mutedForeground,
+                      ? themeScheme === "dark" ? colors.primaryForeground : colors.brandNavy
+                      : mapChromeForeground,
                     fontWeight: active ? "700" : "500",
                   },
                 ]}
@@ -866,38 +859,6 @@ export default function MapTab() {
 const styles = StyleSheet.create({
   container: { flex: 1 },
   mapStage: { flex: 1 },
-  headerBackdrop: {
-    position: "absolute",
-    top: 0,
-    left: 0,
-    right: 0,
-    zIndex: 1,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-  },
-  brandHeader: {
-    position: "absolute",
-    left: 18,
-    right: 18,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 12,
-    height: 40,
-    zIndex: 3,
-  },
-  brandEyebrow: {
-    fontSize: 10,
-    fontWeight: "800",
-    letterSpacing: 1.2,
-    textTransform: "uppercase",
-  },
-  brandLocation: { fontSize: 16, fontWeight: "800", letterSpacing: -0.25, marginTop: 1 },
-  photoButton: {
-    width: 42,
-    height: 42,
-    borderRadius: 15,
-    alignItems: "center",
-    justifyContent: "center",
-  },
   zoomControls: {
     position: "absolute",
     right: 16,
@@ -912,6 +873,7 @@ const styles = StyleSheet.create({
     zIndex: 2,
     left: 16,
     right: 16,
+    height: 58,
     flexDirection: "row",
     alignItems: "center",
     gap: 10,

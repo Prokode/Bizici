@@ -89,6 +89,17 @@ test("map shop cards fit the phone width and stay inside the tray", () => {
   assert.match(map, /overflow: "hidden"/);
 });
 
+test("map fills the top behind floating controls and preserves bottom tabs", () => {
+  const map = source("nearbuy", "app/(tabs)/index.tsx");
+  const tabs = source("nearbuy", "app/(tabs)/_layout.tsx");
+  assert.match(map, /styles\.mapStage/);
+  assert.match(map, /<StatusBar[\s\S]*?translucent[\s\S]*?backgroundColor="transparent"/);
+  assert.doesNotMatch(map, /styles\.headerBackdrop|styles\.brandHeader/);
+  for (const name of ["index", "search", "camera", "messages", "profile"]) {
+    assert.match(tabs, new RegExp(`name="${name}"`));
+  }
+});
+
 test("seller shop list uses the solar hero with real localized content", () => {
   const shops = source("nearbuy-business", "app/(home)/index.tsx");
   assert.match(shops, /styles\.headerHero/);
