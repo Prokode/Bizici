@@ -26,6 +26,8 @@ test("client and seller share the approved white/solar identity", () => {
   assert.equal(client.light.background, "#FFFFFF");
   assert.equal(client.light.card, "#FFFFFF");
   assert.equal(client.light.primary, "#C84E20");
+  assert.equal(client.light.tint, client.light.primary);
+  assert.equal(client.dark.tint, client.dark.primary);
   assert.equal(client.light.secondary, "#1B2A5C");
   assert.equal(client.light.brandGreen, "#2F6246");
   assert.equal(client.dark.background, "#211C18");
@@ -100,7 +102,7 @@ test("map fills the top behind floating controls and preserves bottom tabs", () 
   }
 });
 
-test("map search uses terracotta while category filters stay navy", () => {
+test("map search uses a white surface and filters share the terracotta", () => {
   const map = source("nearbuy", "app/(tabs)/index.tsx");
   const searchControls = map.slice(
     map.indexOf("styles.searchWrap,"),
@@ -111,11 +113,15 @@ test("map search uses terracotta while category filters stay navy", () => {
     map.indexOf("<Modal"),
   );
   const filterControls = map.slice(map.indexOf("styles.filterPill,"));
-  assert.match(searchControls, /backgroundColor: colors\.primary/);
-  assert.match(searchControls, /borderColor: colors\.primary/);
-  assert.match(searchControls, /color=\{colors\.primaryForeground\}/);
+  const modeControls = map.slice(map.indexOf("styles.modeButton,"), map.indexOf("styles.statusPill,"));
+  assert.match(searchControls, /backgroundColor: colors\.card/);
+  assert.match(searchControls, /borderColor: colors\.border/);
+  assert.match(searchControls, /color=\{colors\.primary\}/);
+  assert.match(searchControls, /color: colors\.foreground/);
+  assert.match(modeControls, /backgroundColor: colors\.primary/);
   assert.match(statusControls, /color=\{mapChromeForeground\}/);
-  assert.match(filterControls, /backgroundColor: mapChromeBackground/);
+  assert.match(filterControls, /backgroundColor: colors\.primary/);
+  assert.match(filterControls, /borderColor: colors\.primary/);
   assert.match(filterControls, /active && \{\s*backgroundColor: colors\.card/);
   assert.match(filterControls, /colors\.primaryForeground/);
 });

@@ -645,19 +645,19 @@ export default function MapTab() {
           {
             top: insets.top + 32,
             right: Platform.OS !== "web" ? 72 : 16,
-            backgroundColor: colors.primary,
-            borderColor: colors.primary,
+            backgroundColor: colors.card,
+            borderColor: colors.border,
             shadowColor: colors.foreground,
           },
         ]}
       >
-        <Feather name="search" size={20} color={colors.primaryForeground} />
+        <Feather name="search" size={20} color={colors.primary} />
         <TextInput
           value={query}
           onChangeText={setQuery}
           placeholder={t("map.searchPlaceholder")}
-          placeholderTextColor={colors.primaryForeground}
-          style={[styles.searchInput, { color: colors.primaryForeground }]}
+          placeholderTextColor={colors.mutedForeground}
+          style={[styles.searchInput, { color: colors.foreground }]}
           returnKeyType="search"
           onSubmitEditing={onSubmitSearch}
         />
@@ -805,8 +805,8 @@ export default function MapTab() {
           styles.filterPill,
           {
             top: insets.top + 175,
-            backgroundColor: mapChromeBackground,
-            borderColor: mapChromeBackground,
+            backgroundColor: colors.primary,
+            borderColor: colors.primary,
           },
         ]}
         pointerEvents="box-none"
