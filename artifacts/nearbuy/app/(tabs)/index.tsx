@@ -639,25 +639,46 @@ export default function MapTab() {
           backgroundColor="transparent"
         />
       ) : null}
+      <Pressable
+        onPress={() => setRadiusPickerVisible(true)}
+        accessibilityRole="button"
+        accessibilityLabel={t("map.radiusLabel", { radiusKm })}
+        style={[
+          styles.radiusControl,
+          {
+            top: insets.top + 2,
+            backgroundColor: colors.card,
+            borderColor: colors.border,
+          },
+        ]}
+        testID="map-radius-picker"
+      >
+        <Feather name="map-pin" size={12} color={colors.mutedForeground} />
+        <Text style={[styles.radiusButtonText, { color: colors.mutedForeground }]}>
+          {radiusKm} km
+        </Text>
+        <Feather name="chevron-down" size={12} color={colors.mutedForeground} />
+      </Pressable>
+
       <View
         style={[
           styles.searchWrap,
           {
-            top: insets.top + 32,
+            top: insets.top + 38,
             right: Platform.OS !== "web" ? 72 : 16,
-            backgroundColor: colors.primary,
-            borderColor: colors.primary,
+            backgroundColor: colors.card,
+            borderColor: colors.border,
             shadowColor: colors.foreground,
           },
         ]}
       >
-        <Feather name="search" size={20} color={colors.primaryForeground} />
+        <Feather name="search" size={20} color={colors.primary} />
         <TextInput
           value={query}
           onChangeText={setQuery}
           placeholder={t("map.searchPlaceholder")}
-          placeholderTextColor={colors.primaryForeground}
-          style={[styles.searchInput, { color: colors.primaryForeground }]}
+          placeholderTextColor={colors.mutedForeground}
+          style={[styles.searchInput, { color: colors.foreground }]}
           returnKeyType="search"
           onSubmitEditing={onSubmitSearch}
         />
@@ -679,7 +700,7 @@ export default function MapTab() {
           style={[
             styles.modeButton,
             {
-              top: insets.top + 32,
+              top: insets.top + 38,
               backgroundColor: colors.primary,
               shadowColor: colors.foreground,
             },
@@ -697,7 +718,7 @@ export default function MapTab() {
         style={[
           styles.statusPill,
           {
-            top: insets.top + 120,
+            top: insets.top + 154,
             backgroundColor: mapChromeBackground,
             borderColor: mapChromeBackground,
           },
@@ -717,16 +738,6 @@ export default function MapTab() {
                 ? t("map.noShops", { radiusKm })
                 : t("map.shopsCount", { count: shops.length, radiusKm })}
         </Text>
-        <Pressable
-          onPress={() => setRadiusPickerVisible(true)}
-          accessibilityRole="button"
-          accessibilityLabel={t("map.radiusLabel", { radiusKm })}
-          style={[styles.radiusButton, { backgroundColor: colors.accent }]}
-          testID="map-radius-picker"
-        >
-          <Text style={[styles.radiusButtonText, { color: colors.foreground }]}>{radiusKm} km</Text>
-          <Feather name="chevron-down" size={14} color={colors.foreground} />
-        </Pressable>
       </View>
 
       <Modal
@@ -774,7 +785,7 @@ export default function MapTab() {
           style={[
             styles.errorBanner,
             {
-          top: insets.top + 224,
+              top: insets.top + 202,
               backgroundColor: colors.destructive,
             },
           ]}
@@ -804,9 +815,9 @@ export default function MapTab() {
         style={[
           styles.filterPill,
           {
-            top: insets.top + 175,
-            backgroundColor: mapChromeBackground,
-            borderColor: mapChromeBackground,
+            top: insets.top + 106,
+            backgroundColor: colors.primary,
+            borderColor: colors.primary,
           },
         ]}
         pointerEvents="box-none"
@@ -819,6 +830,9 @@ export default function MapTab() {
             <Pressable
               key={f}
               onPress={() => setFilter(f)}
+              accessibilityRole="button"
+              accessibilityState={{ selected: active }}
+              testID={`map-filter-${f}`}
               style={[
                 styles.filterItem,
                 active && {
@@ -887,6 +901,22 @@ const styles = StyleSheet.create({
     elevation: 4,
   },
   searchInput: { flex: 1, fontSize: 15, padding: 0 },
+  radiusControl: {
+    position: "absolute",
+    zIndex: 2,
+    left: 16,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 4,
+    paddingHorizontal: 9,
+    paddingVertical: 4,
+    borderRadius: 999,
+    borderWidth: 1,
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.06,
+    shadowRadius: 6,
+    elevation: 2,
+  },
   modeButton: {
     position: "absolute",
     zIndex: 2,

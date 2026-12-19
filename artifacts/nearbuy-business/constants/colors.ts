@@ -44,7 +44,7 @@ const colors = {
   },
   dark: {
     text: "#FFF4E4",
-    tint: "#F2A58A",
+    tint: "#F3A06B",
 
     background: "#211C18",
     foreground: "#FFF4E4",
