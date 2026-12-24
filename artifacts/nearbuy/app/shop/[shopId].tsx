@@ -47,16 +47,19 @@ export default function ShopDetails() {
     <View style={{ flex: 1, backgroundColor: colors.background }}>
       <Stack.Screen options={{ title: shop?.name ?? t("shopDetails.title") }} />
       <ScrollView contentContainerStyle={{ padding: 20, paddingTop: insets.top + 12, gap: 16, paddingBottom: insets.bottom + 24 }}>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={t("common.back")}
-          testID="shop-back"
-          onPress={() => router.canGoBack() ? router.back() : router.replace("/")}
-          style={({ pressed }) => [styles.back, { backgroundColor: colors.card, borderColor: colors.border, opacity: pressed ? 0.7 : 1 }]}
-        >
-          <Feather name="arrow-left" size={18} color={colors.foreground} />
-          <Text style={[styles.backText, text]}>{t("common.back")}</Text>
-        </Pressable>
+        <View style={styles.topBar}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={t("common.back")}
+            testID="shop-back"
+            onPress={() => router.canGoBack() ? router.back() : router.replace("/")}
+            style={({ pressed }) => [styles.back, { backgroundColor: colors.card, borderColor: colors.border, opacity: pressed ? 0.7 : 1 }]}
+          >
+            <Feather name="arrow-left" size={18} color={colors.foreground} />
+            <Text style={[styles.backText, text]}>{t("common.back")}</Text>
+          </Pressable>
+          {shop && <CurrencyPreference compact showDetails={false} currencyCode={shop.currency?.code} />}
+        </View>
         {detail.isLoading ? <ActivityIndicator color={colors.primary} /> :
           detail.isError || !shop ? (
             <View style={card}>
@@ -107,7 +110,6 @@ export default function ShopDetails() {
                   </View>
                 </View>
               </View>
-              <CurrencyPreference compact showDetails={false} />
               <ShopCatalog
                 shopId={shop.id}
                 returnTo={`/shop/${shop.id}`}
@@ -158,6 +160,7 @@ export default function ShopDetails() {
 const styles = StyleSheet.create({
   card: { padding: 16, borderWidth: 1, borderRadius: 18, gap: 12 },
   title: { fontSize: 28, fontWeight: "800", letterSpacing: -0.5 },
+  topBar: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   back: { alignSelf: "flex-start", flexDirection: "row", alignItems: "center", gap: 8, paddingVertical: 9, paddingHorizontal: 14, borderRadius: 999, borderWidth: 1 },
   backText: { fontSize: 15, fontWeight: "600" },
   hero: { borderWidth: 1, borderRadius: 20, padding: 14, gap: 10 },

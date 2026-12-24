@@ -62,15 +62,20 @@ test("both routes place catalog after currency preference and retain contextual 
   assert.match(ui, /heart: \{ alignSelf: "flex-end", minWidth: 44, height: 44/);
   assert.ok(ui.indexOf("</View>", ui.indexOf("<ProductGallery")) < ui.indexOf('testID={`catalog-like-'));
 });
-test("shop details compact seller information and show products before secondary details", () => {
+test("shop details place a compact currency picker beside back and products before secondary details", () => {
   const code = source("artifacts/nearbuy/app/shop/[shopId].tsx");
   const catalogIndex = code.indexOf("<ShopCatalog");
   assert.ok(code.includes("identityRow:"));
   assert.ok(!code.includes("heroBand:"));
-  assert.ok(code.includes("<CurrencyPreference compact showDetails={false} />"));
-  assert.ok(catalogIndex > code.indexOf("<CurrencyPreference compact showDetails={false} />"));
+  assert.match(code, /<View style=\{styles\.topBar\}>[\s\S]*<CurrencyPreference compact showDetails=\{false\} currencyCode=\{shop\.currency\?\.code\} \/>/);
+  assert.match(code, /topBar: \{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" \}/);
+  assert.ok(catalogIndex > code.indexOf("<CurrencyPreference compact"));
   assert.ok(catalogIndex < code.indexOf("<CurrencyConversionNote />"));
   assert.ok(catalogIndex < code.indexOf("{hasServices &&"));
+  const currency = source("artifacts/nearbuy/components/CurrencyPreference.tsx");
+  assert.match(currency, /triggerValue=\{triggerValue\}/);
+  const select = source("artifacts/nearbuy/components/ui/Select.tsx");
+  assert.match(select, /animationType="slide"/);
 });
 
 test("like endpoint precedes blanket auth routers; mutations require auth and are idempotent", () => {

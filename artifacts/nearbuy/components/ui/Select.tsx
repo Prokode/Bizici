@@ -30,6 +30,10 @@ interface BaseSelectProps {
   placeholder?: string;
   error?: string;
   disabled?: boolean;
+  /** Short value shown in the trigger while keeping full option labels in the sheet. */
+  triggerValue?: string;
+  /** Smaller trigger for inline controls. */
+  compact?: boolean;
   /** When true, shows a search box at the top of the sheet. */
   searchable?: boolean;
   /** Sheet header title; defaults to `label`, then `placeholder`. */
@@ -138,7 +142,7 @@ export function Select(props: SelectProps) {
 
   return (
     <View style={[styles.container, containerStyle]}>
-      {label && (
+      {label && !props.compact && (
         <Text
           style={[
             styles.label,
@@ -162,6 +166,7 @@ export function Select(props: SelectProps) {
         accessibilityState={{ disabled: !!disabled, expanded: open }}
         style={[
           styles.trigger,
+          props.compact && styles.compactTrigger,
           {
             backgroundColor: disabled ? colors.muted : colors.background,
             borderColor: error ? colors.destructive : colors.input,
@@ -173,15 +178,16 @@ export function Select(props: SelectProps) {
           numberOfLines={1}
           style={[
             styles.triggerText,
+            props.compact && styles.compactTriggerText,
             {
               color: hasSelection ? colors.foreground : colors.mutedForeground,
               fontFamily: "PlusJakartaSans_400Regular",
             },
           ]}
         >
-          {triggerLabel}
+          {props.triggerValue ?? triggerLabel}
         </Text>
-        <Feather name="chevron-down" size={20} color={colors.mutedForeground} />
+        <Feather name="chevron-down" size={props.compact ? 16 : 20} color={colors.mutedForeground} />
       </TouchableOpacity>
 
       {error && (
@@ -375,9 +381,19 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     gap: 8,
   },
+  compactTrigger: {
+    minHeight: 40,
+    paddingHorizontal: 10,
+    paddingVertical: 7,
+    gap: 4,
+  },
   triggerText: {
     flex: 1,
     fontSize: 16,
+  },
+  compactTriggerText: {
+    fontSize: 14,
+    textAlign: "center",
   },
   error: {
     fontSize: 12,

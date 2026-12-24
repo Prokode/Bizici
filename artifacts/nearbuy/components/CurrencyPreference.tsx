@@ -5,13 +5,22 @@ import { Select } from "@/components/ui/Select";
 import { useCurrency } from "@/contexts/CurrencyContext";
 import { useColors } from "@/hooks/useColors";
 
-export function CurrencyPreference({ compact = false, showDetails = true }: { compact?: boolean; showDetails?: boolean }) {
+export function CurrencyPreference({
+  compact = false,
+  showDetails = true,
+  currencyCode,
+}: {
+  compact?: boolean;
+  showDetails?: boolean;
+  currencyCode?: string | null;
+}) {
   const { t } = useTranslation();
   const colors = useColors();
   const { currency, setCurrency, availableCurrencies, updatedAt, ratesUnavailable } = useCurrency();
   const [error, setError] = useState(false);
   const [saving, setSaving] = useState(false);
   const codes = [...new Set([...(currency === "seller" ? [] : [currency]), ...availableCurrencies])];
+  const triggerValue = currency === "seller" ? currencyCode ?? t("currency.seller") : currency;
   return (
     <View style={{ marginVertical: compact ? 0 : 12, gap: compact ? 0 : 6 }} testID="currency-preference">
       <Select
@@ -19,6 +28,9 @@ export function CurrencyPreference({ compact = false, showDetails = true }: { co
         title={t("currency.label")}
         searchable
         disabled={saving}
+        compact={compact}
+        triggerValue={triggerValue}
+        containerStyle={compact ? { width: currencyCode ? 92 : 136, marginBottom: 0 } : undefined}
         value={currency}
         options={[
           { label: t("currency.seller"), value: "seller" },
