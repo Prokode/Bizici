@@ -42,11 +42,13 @@ type Region = {
   longitudeDelta: number;
 };
 
+const INITIAL_MAP_DELTA = 0.008;
+
 const FALLBACK_REGION: Region = {
   latitude: 48.8566,
   longitude: 2.3522,
-  latitudeDelta: 0.05,
-  longitudeDelta: 0.05,
+  latitudeDelta: INITIAL_MAP_DELTA,
+  longitudeDelta: INITIAL_MAP_DELTA,
 };
 
 function formatDistance(m: number): string {
@@ -138,8 +140,8 @@ export default function MapTab() {
               setRegion({
                 latitude: pos.coords.latitude,
                 longitude: pos.coords.longitude,
-                latitudeDelta: 0.02,
-                longitudeDelta: 0.02,
+                latitudeDelta: INITIAL_MAP_DELTA,
+                longitudeDelta: INITIAL_MAP_DELTA,
               });
             },
             () => {
@@ -164,8 +166,8 @@ export default function MapTab() {
         setRegion({
           latitude: pos.coords.latitude,
           longitude: pos.coords.longitude,
-          latitudeDelta: 0.02,
-          longitudeDelta: 0.02,
+          latitudeDelta: INITIAL_MAP_DELTA,
+          longitudeDelta: INITIAL_MAP_DELTA,
         });
       } catch {
         if (mounted) setRegion(FALLBACK_REGION);
