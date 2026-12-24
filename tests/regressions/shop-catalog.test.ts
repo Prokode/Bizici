@@ -97,12 +97,14 @@ test("viewer caches are account scoped and rapid taps are guarded until saved", 
   assert.ok(hook.indexOf("await setCatalogLike") < hook.indexOf("queryClient.setQueryData"));
 });
 
-test("product and service chat labels wrap within padded narrow-card buttons without shrinking the icon", () => {
+test("product and service inquiry actions use the filled discuss-button style in every catalog card", () => {
   const ui = source("artifacts/nearbuy/components/ShopCatalog.tsx");
-  assert.match(ui, /askButton: \{ width: "100%", minHeight: 44, paddingHorizontal: 10, paddingVertical: 8/);
-  assert.match(ui, /askText: \{[^\n]*flexShrink: 1, minWidth: 0, lineHeight: 16, textAlign: "center"/);
-  assert.match(ui, /name="message-circle"[^\n]*style=\{\{ flexShrink: 0 \}\}/);
-  assert.ok(ui.includes('t(product ? "askItem.askProduct" : "askItem.askService")'));
+  assert.match(ui, /<Button[\s\S]*?title=\{t\(product \? "askItem\.askProduct" : "askItem\.askService"\)\}[\s\S]*?size="sm"[\s\S]*?fullWidth[\s\S]*?numberOfLines=\{2\}[\s\S]*?color=\{colors\.primaryForeground\}[\s\S]*?testID=\{`catalog-ask-\$\{kind\}-\$\{item\.id\}`\}/);
+  assert.ok(ui.includes('horizontal ? <ScrollView horizontal'));
+  assert.ok(ui.includes('<View style={styles.grid}>'));
+  const button = source("artifacts/nearbuy/components/ui/Button.tsx");
+  assert.match(button, /variant = "primary"/);
+  assert.match(button, /case "primary": return colors\.primary/);
 });
 
 test("vote handler saves, reloads, deduplicates and removes account votes for products and services", async (context) => {

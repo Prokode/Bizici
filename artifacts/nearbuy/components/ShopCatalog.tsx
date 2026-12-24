@@ -4,6 +4,7 @@ import { Feather, Ionicons } from "@expo/vector-icons";
 import { useTranslation } from "react-i18next";
 import { useColors } from "@/hooks/useColors";
 import { ProductGallery } from "@/components/ProductGallery";
+import { Button } from "@/components/ui/Button";
 import { useCatalogLikes } from "@/lib/useCatalogLikes";
 import type { ShopCurrency } from "@/lib/currency";
 import { filterCatalogCategory, sortCatalogMostLiked, sortCatalogNewest } from "@/lib/catalogSections";
@@ -128,10 +129,16 @@ export function ShopCatalog({
         </Pressable> : null}
       </> : null}
       {!offers.length && item.durationMinutes != null ? <Text style={[styles.meta, muted]}>{t("shopDetails.duration", { minutes: item.durationMinutes })}</Text> : null}
-      {ask ? <Pressable accessibilityRole="button" testID={`catalog-ask-${kind}-${item.id}`} onPress={ask} style={[styles.askButton, { borderColor: colors.primary }]}>
-        <Feather name="message-circle" size={14} color={colors.primary} style={{ flexShrink: 0 }} />
-        <Text style={[styles.askText, { color: colors.primary }]}>{t(product ? "askItem.askProduct" : "askItem.askService")}</Text>
-      </Pressable> : null}
+      {ask ? <Button
+        title={t(product ? "askItem.askProduct" : "askItem.askService")}
+        size="sm"
+        fullWidth
+        numberOfLines={2}
+        icon={<Feather name="message-circle" size={16} color={colors.primaryForeground} />}
+        onPress={ask}
+        testID={`catalog-ask-${kind}-${item.id}`}
+        style={{ marginTop: 2 }}
+      /> : null}
     </View>;
   }
 
@@ -193,8 +200,6 @@ const styles = StyleSheet.create({
   meta: { fontSize: 11, lineHeight: 15 },
   description: { fontSize: 12, lineHeight: 17 },
   more: { fontSize: 12, fontWeight: "700", paddingVertical: 3 },
-  askButton: { width: "100%", minHeight: 44, paddingHorizontal: 10, paddingVertical: 8, borderWidth: 1, borderRadius: 11, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6, marginTop: 2 },
-  askText: { fontSize: 12, fontWeight: "700", flexShrink: 1, minWidth: 0, lineHeight: 16, textAlign: "center" },
   categoryBlock: { gap: 9 },
   category: { minHeight: 44, paddingHorizontal: 15, borderRadius: 24, borderWidth: 1, alignItems: "center", justifyContent: "center" },
   empty: { borderWidth: 1, borderRadius: 16, padding: 20, alignItems: "center", gap: 8 },
