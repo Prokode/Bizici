@@ -62,6 +62,17 @@ test("both routes place catalog after currency preference and retain contextual 
   assert.match(ui, /heart: \{ alignSelf: "flex-end", minWidth: 44, height: 44/);
   assert.ok(ui.indexOf("</View>", ui.indexOf("<ProductGallery")) < ui.indexOf('testID={`catalog-like-'));
 });
+test("shop details compact seller information and show products before secondary details", () => {
+  const code = source("artifacts/nearbuy/app/shop/[shopId].tsx");
+  const catalogIndex = code.indexOf("<ShopCatalog");
+  assert.ok(code.includes("identityRow:"));
+  assert.ok(!code.includes("heroBand:"));
+  assert.ok(code.includes("<CurrencyPreference compact showDetails={false} />"));
+  assert.ok(catalogIndex > code.indexOf("<CurrencyPreference compact showDetails={false} />"));
+  assert.ok(catalogIndex < code.indexOf("<CurrencyConversionNote />"));
+  assert.ok(catalogIndex < code.indexOf("{hasServices &&"));
+});
+
 test("like endpoint precedes blanket auth routers; mutations require auth and are idempotent", () => {
   const routes = source("artifacts/api-server/src/routes/index.ts");
   assert.ok(routes.indexOf("router.use(catalogLikesRouter)") < routes.indexOf("router.use(meRouter)"));

@@ -1,6 +1,6 @@
 import React from "react";
 import { useCurrency } from "@/contexts/CurrencyContext";
-import { CurrencyPreference } from "@/components/CurrencyPreference";
+import { CurrencyConversionNote, CurrencyPreference } from "@/components/CurrencyPreference";
 import { ActivityIndicator, Linking, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { Feather } from "@expo/vector-icons";
 import { Stack, router, useLocalSearchParams } from "expo-router";
@@ -66,49 +66,64 @@ export default function ShopDetails() {
           ) : (
             <>
               <View style={[styles.hero, { backgroundColor: colors.card, borderColor: colors.border }]}>
-                <View style={[styles.heroBand, { backgroundColor: colors.primary }]}>
-                  <View style={[styles.monogram, { backgroundColor: colors.background, borderColor: colors.background }]}>
-                    <BrandPhoto uri={shop.brandPhotoUrl} name={shop.name} size={60} style={{ borderRadius: 16 }} />
+                <View style={styles.identityRow}>
+                  <BrandPhoto uri={shop.brandPhotoUrl} name={shop.name} size={58} style={{ borderRadius: 16 }} />
+                  <View style={styles.identityContent}>
+                    <Text style={[styles.title, text]} numberOfLines={2}>{shop.name}</Text>
+                    <View style={styles.chips}>
+                      <View style={[styles.chip, { backgroundColor: shop.isOpen ? colors.accent : colors.muted }]}>
+                        <View style={[styles.dot, { backgroundColor: shop.isOpen ? colors.success : colors.mutedForeground }]} />
+                        <Text style={[styles.chipText, { color: shop.isOpen ? colors.success : colors.mutedForeground }]}>{t(shop.isOpen ? "shop.openNow" : "shop.closed")}</Text>
+                      </View>
+                      <View style={[styles.chip, { backgroundColor: colors.muted }]}>
+                        <Feather name="star" size={13} color={colors.primary} />
+                        <Text style={[styles.chipText, text]}>{t("shopDetails.rating", { rating: shop.ratingAvg.toFixed(1), count: shop.ratingCount })}</Text>
+                      </View>
+                    </View>
                   </View>
                 </View>
-                <View style={styles.heroBody}>
-                  <Text style={[styles.title, text]}>{shop.name}</Text>
-                  <View style={styles.chips}>
-                    <View style={[styles.chip, { backgroundColor: shop.isOpen ? colors.accent : colors.muted }]}>
-                      <View style={[styles.dot, { backgroundColor: shop.isOpen ? colors.success : colors.mutedForeground }]} />
-                      <Text style={[styles.chipText, { color: shop.isOpen ? colors.success : colors.mutedForeground }]}>{t(shop.isOpen ? "shop.openNow" : "shop.closed")}</Text>
-                    </View>
-                    <View style={[styles.chip, { backgroundColor: colors.muted }]}>
-                      <Feather name="star" size={13} color={colors.primary} />
-                      <Text style={[styles.chipText, text]}>{t("shopDetails.rating", { rating: shop.ratingAvg.toFixed(1), count: shop.ratingCount })}</Text>
-                    </View>
+                {(!!shop.marketName || !!shop.stallInfo) && (
+                  <View style={styles.infoRow}>
+                    <Feather name="map-pin" size={15} color={colors.mutedForeground} />
+                    <Text style={[styles.infoText, text]} numberOfLines={2}>{[shop.marketName, shop.stallInfo].filter(Boolean).join(" · ")}</Text>
                   </View>
-                  {(!!shop.marketName || !!shop.stallInfo) && (
-                    <View style={styles.infoRow}>
-                      <Feather name="map-pin" size={15} color={colors.mutedForeground} />
-                      <Text style={[styles.infoText, text]}>{[shop.marketName, shop.stallInfo].filter(Boolean).join(" · ")}</Text>
-                    </View>
-                  )}
-                  {!!shop.fulfillment && (
-                    <View style={styles.infoRow}>
-                      <Feather name="truck" size={15} color={colors.mutedForeground} />
-                      <Text style={[styles.infoText, text]}>
-                        {t(`shopDetails.${shop.fulfillment}`)}
-                        {shop.fulfillment !== "pickup_only" && shop.deliveryRadiusKm != null ? ` · ${t("shopDetails.deliveryRadius", { km: shop.deliveryRadiusKm })}` : ""}
-                      </Text>
-                    </View>
-                  )}
-                  <View style={styles.actions}>
-                    <FavoriteShopButton shopId={shop.id} name={shop.name} compact />
-                    <View style={{ flex: 1, minWidth: 0 }}>
-                      <Button title={t("shop.directions")} variant="outline" size="sm" numberOfLines={1} fullWidth icon={<Feather name="navigation" size={16} color={colors.primary} />} onPress={() => Linking.openURL(`https://www.google.com/maps/dir/?api=1&destination=${shop.latitude},${shop.longitude}`)} />
-                    </View>
-                    <View style={{ flex: 1, minWidth: 0 }}>
-                      <Button title={t("shop.chatShort")} accessibilityLabel={t("shop.chat")} size="sm" numberOfLines={1} fullWidth icon={<Feather name="message-circle" size={16} color={colors.primaryForeground} />} onPress={() => router.push(chatShopHref(shop.id) as never)} />
-                    </View>
+                )}
+                {!!shop.fulfillment && (
+                  <View style={styles.infoRow}>
+                    <Feather name="truck" size={15} color={colors.mutedForeground} />
+                    <Text style={[styles.infoText, text]} numberOfLines={2}>
+                      {t(`shopDetails.${shop.fulfillment}`)}
+                      {shop.fulfillment !== "pickup_only" && shop.deliveryRadiusKm != null ? ` · ${t("shopDetails.deliveryRadius", { km: shop.deliveryRadiusKm })}` : ""}
+                    </Text>
+                  </View>
+                )}
+                <View style={styles.actions}>
+                  <FavoriteShopButton shopId={shop.id} name={shop.name} compact />
+                  <View style={{ flex: 1, minWidth: 0 }}>
+                    <Button title={t("shop.directions")} variant="outline" size="sm" numberOfLines={1} fullWidth icon={<Feather name="navigation" size={16} color={colors.primary} />} onPress={() => Linking.openURL(`https://www.google.com/maps/dir/?api=1&destination=${shop.latitude},${shop.longitude}`)} />
+                  </View>
+                  <View style={{ flex: 1, minWidth: 0 }}>
+                    <Button title={t("shop.chatShort")} accessibilityLabel={t("shop.chat")} size="sm" numberOfLines={1} fullWidth icon={<Feather name="message-circle" size={16} color={colors.primaryForeground} />} onPress={() => router.push(chatShopHref(shop.id) as never)} />
                   </View>
                 </View>
               </View>
+              <CurrencyPreference compact showDetails={false} />
+              <ShopCatalog
+                shopId={shop.id}
+                returnTo={`/shop/${shop.id}`}
+                currency={shop.currency}
+                products={detail.data?.products ?? []}
+                filteredProducts={productFilters.filtered}
+                services={provider.data?.services ?? []}
+                productFiltersSlot={detail.data?.products.length ? <ShopProductFilters key={shop.id}
+                  products={detail.data.products} {...productFilters} /> : null}
+                selectedCategoryId={productFilters.filters.category}
+                onSelectCategory={(category) => productFilters.setFilters(current => ({ ...current, category }))}
+                formatPrice={formatPrice}
+                onAskProduct={(item) => router.push(chatShopHref(shop.id, { kind: "product", id: item.id, name: item.name }) as never)}
+                onAskService={(item) => router.push(chatShopHref(shop.id, { kind: "service", id: item.id, name: item.title }) as never)}
+              />
+              <CurrencyConversionNote />
               {hasServices && (
                 <View style={card}>
                   <Text style={[styles.heading, text]}>{t("provider.aboutTitle")}</Text>
@@ -126,22 +141,6 @@ export default function ShopDetails() {
                     )}
                 </View>
               )}
-              <CurrencyPreference />
-              <ShopCatalog
-                shopId={shop.id}
-                returnTo={`/shop/${shop.id}`}
-                currency={shop.currency}
-                products={detail.data?.products ?? []}
-                filteredProducts={productFilters.filtered}
-                services={provider.data?.services ?? []}
-                productFiltersSlot={detail.data?.products.length ? <ShopProductFilters key={shop.id}
-                  products={detail.data.products} {...productFilters} /> : null}
-                selectedCategoryId={productFilters.filters.category}
-                onSelectCategory={(category) => productFilters.setFilters(current => ({ ...current, category }))}
-                formatPrice={formatPrice}
-                onAskProduct={(item) => router.push(chatShopHref(shop.id, { kind: "product", id: item.id, name: item.name }) as never)}
-                onAskService={(item) => router.push(chatShopHref(shop.id, { kind: "service", id: item.id, name: item.title }) as never)}
-              />
               <ShopReviewsSection
                 shopId={shop.id}
                 shopName={shop.name}
@@ -161,17 +160,16 @@ const styles = StyleSheet.create({
   title: { fontSize: 28, fontWeight: "800", letterSpacing: -0.5 },
   back: { alignSelf: "flex-start", flexDirection: "row", alignItems: "center", gap: 8, paddingVertical: 9, paddingHorizontal: 14, borderRadius: 999, borderWidth: 1 },
   backText: { fontSize: 15, fontWeight: "600" },
-  hero: { borderWidth: 1, borderRadius: 22, overflow: "hidden" },
-  heroBand: { height: 84 },
-  monogram: { position: "absolute", left: 18, bottom: -30, width: 64, height: 64, borderRadius: 18, alignItems: "center", justifyContent: "center", overflow: "hidden" },
-  heroBody: { padding: 18, paddingTop: 42, gap: 12 },
-  chips: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-  chip: { flexDirection: "row", alignItems: "center", gap: 6, paddingVertical: 6, paddingHorizontal: 10, borderRadius: 999 },
-  chipText: { fontSize: 13, fontWeight: "600" },
+  hero: { borderWidth: 1, borderRadius: 20, padding: 14, gap: 10 },
+  identityRow: { flexDirection: "row", alignItems: "center", gap: 12 },
+  identityContent: { flex: 1, minWidth: 0, gap: 7 },
+  chips: { flexDirection: "row", flexWrap: "wrap", gap: 6 },
+  chip: { flexDirection: "row", alignItems: "center", gap: 5, paddingVertical: 5, paddingHorizontal: 8, borderRadius: 999 },
+  chipText: { fontSize: 12, fontWeight: "600" },
   dot: { width: 7, height: 7, borderRadius: 4 },
   infoRow: { flexDirection: "row", alignItems: "center", gap: 8 },
   infoText: { fontSize: 14, flex: 1 },
-  actions: { flexDirection: "row", gap: 10, marginTop: 4 },
+  actions: { flexDirection: "row", gap: 8, marginTop: 1 },
   price: { fontSize: 18, fontWeight: "800" },
   heading: { fontSize: 18, fontWeight: "700" },
   section: { fontSize: 20, fontWeight: "800", marginTop: 8 },
