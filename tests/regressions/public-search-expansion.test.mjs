@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { createRequire, Module } from "node:module";
+import { readFileSync } from "node:fs";
 import { dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -68,6 +69,15 @@ function reset(pages = []) {
 }
 const base = { lat: 0, lng: 0, radiusKm: 20 };
 const photo = { ...base, imageBase64: "iVBORw0KGgo=", imageMimeType: "image/png" };
+test("visual-search image requests bypass the default JSON limit and use their 10MB route parser", () => {
+  const appSource = readFileSync(new URL("../../artifacts/api-server/src/app.ts", import.meta.url), "utf8");
+  const publicRoutes = readFileSync(new URL("../../artifacts/api-server/src/routes/public.ts", import.meta.url), "utf8");
+  assert.match(appSource, /req\.method === "POST" && req\.path === "\/api\/public\/visual-search"[\s\S]*?return next\(\)/);
+  assert.match(appSource, /return defaultJsonBodyParser\(req, res, next\)/);
+  assert.match(publicRoutes, /express\.json\(\{ limit: "10mb" \}\)/);
+  assert.ok(appSource.indexOf("defaultJsonBodyParser") < appSource.indexOf('app.use("/api", router)'));
+});
+
 async function request(handler, params, image = false) {
   const req = { query: image ? {} : params, body: image ? params : {}, log: { error() {} } };
   const res = {

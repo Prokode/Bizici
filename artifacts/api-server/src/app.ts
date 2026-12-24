@@ -62,11 +62,16 @@ app.use(
     },
   }),
 );
-// Default JSON / urlencoded body parser limit (Express's built-in default
-// of 100kb is fine for every endpoint EXCEPT the visual-search route, which
-// installs its own 10MB-limited parser locally so the wider attack surface
-// is unaffected.
-app.use(express.json());
+// Keep the default JSON limit for ordinary endpoints. The visual-search route
+// has a dedicated 10MB parser; skip this parser there so the 100KB default
+// does not reject its base64 image before the route-local parser can run.
+const defaultJsonBodyParser = express.json();
+app.use((req, res, next) => {
+  if (req.method === "POST" && req.path === "/api/public/visual-search") {
+    return next();
+  }
+  return defaultJsonBodyParser(req, res, next);
+});
 app.use(express.urlencoded({ extended: true }));
 
 app.use(clerkMiddleware());
