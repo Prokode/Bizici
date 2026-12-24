@@ -99,7 +99,7 @@ test("viewer caches are account scoped and rapid taps are guarded until saved", 
 
 test("product and service inquiry actions use the filled discuss-button style in every catalog card", () => {
   const ui = source("artifacts/nearbuy/components/ShopCatalog.tsx");
-  assert.match(ui, /<Button[\s\S]*?title=\{t\(product \? "askItem\.askProduct" : "askItem\.askService"\)\}[\s\S]*?size="sm"[\s\S]*?fullWidth[\s\S]*?numberOfLines=\{2\}[\s\S]*?color=\{colors\.primaryForeground\}[\s\S]*?testID=\{`catalog-ask-\$\{kind\}-\$\{item\.id\}`\}/);
+  assert.match(ui, /<Button[\s\S]*?title=\{t\(product \? "askItem\.askProduct" : "askItem\.askService"\)\}[\s\S]*?size="sm"[\s\S]*?fullWidth[\s\S]*?numberOfLines=\{3\}[\s\S]*?color=\{colors\.primaryForeground\}[\s\S]*?testID=\{`catalog-ask-\$\{kind\}-\$\{item\.id\}`\}[\s\S]*?borderRadius: 14/);
   assert.ok(ui.includes('horizontal ? <ScrollView horizontal'));
   assert.ok(ui.includes('<View style={styles.grid}>'));
   const button = source("artifacts/nearbuy/components/ui/Button.tsx");

@@ -133,11 +133,11 @@ export function ShopCatalog({
         title={t(product ? "askItem.askProduct" : "askItem.askService")}
         size="sm"
         fullWidth
-        numberOfLines={2}
+        numberOfLines={3}
         icon={<Feather name="message-circle" size={16} color={colors.primaryForeground} />}
         onPress={ask}
         testID={`catalog-ask-${kind}-${item.id}`}
-        style={{ marginTop: 2 }}
+        style={{ marginTop: 2, borderRadius: 14 }}
       /> : null}
     </View>;
   }
