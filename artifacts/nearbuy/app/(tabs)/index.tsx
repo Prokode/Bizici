@@ -23,6 +23,7 @@ import { useTranslation } from "react-i18next";
 import { useColors, useThemeScheme } from "@/hooks/useColors";
 import { useCurrency } from "@/contexts/CurrencyContext";
 import { fetchNearbyShops, type PublicShop } from "@/lib/api/shops";
+import { DARK_MAP_STYLE, LIGHT_MAP_STYLE } from "@/lib/mapStyles";
 import { ProductPhoto } from "@/components/ProductPhoto";
 import { getMapPinImage } from "@/lib/map-pin-images";
 import { ShopBottomSheet } from "@/components/ShopBottomSheet";
@@ -243,6 +244,9 @@ export default function MapTab() {
             style={StyleSheet.absoluteFill}
             initialRegion={region}
             userInterfaceStyle={themeScheme}
+            customMapStyle={
+              themeScheme === "dark" ? DARK_MAP_STYLE : LIGHT_MAP_STYLE
+            }
             mapPadding={{
               top: insets.top + 228,
               bottom: insets.bottom + 172,
