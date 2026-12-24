@@ -565,8 +565,8 @@
     "passwordPolicy": "This password doesn't meet the security requirements. Choose a stronger one."
   },
   "askItem": {
-    "askProduct": "Ask about this product",
-    "askService": "Ask about this service",
+    "askProduct": "Ask about product",
+    "askService": "Ask about service",
     "opening": "Opening the conversation…",
     "errorTitle": "Could not open the conversation",
     "errorBody": "Check your connection and try again.",

@@ -565,8 +565,8 @@
     "passwordPolicy": "Ce mot de passe ne respecte pas les exigences de sécurité. Choisissez-en un plus robuste."
   },
   "askItem": {
-    "askProduct": "Demander pour ce produit",
-    "askService": "Demander pour ce service",
+    "askProduct": "Demander ce produit",
+    "askService": "Demander ce service",
     "opening": "Ouverture de la discussion…",
     "errorTitle": "Impossible d’ouvrir la discussion",
     "errorBody": "Vérifiez votre connexion puis réessayez.",
