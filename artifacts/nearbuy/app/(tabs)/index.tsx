@@ -42,7 +42,7 @@ type Region = {
   longitudeDelta: number;
 };
 
-const INITIAL_MAP_DELTA = 0.008;
+const INITIAL_MAP_DELTA = 0.0055;
 
 const FALLBACK_REGION: Region = {
   latitude: 48.8566,
@@ -80,6 +80,8 @@ export default function MapTab() {
   const [radiusPickerVisible, setRadiusPickerVisible] = useState(false);
   const [viewMode, setViewMode] = useState<"map" | "list">("map");
   const mapRef = useRef<MapView | null>(null);
+  const [mapReady, setMapReady] = useState(false);
+  const initialCameraAppliedRef = useRef(false);
   // Keep zoom taps responsive; commit the search center when movement ends.
   const visibleRegionRef = useRef<Region | null>(null);
   const onMapRegionChangeComplete = (next: Region) => {
@@ -198,6 +200,18 @@ export default function MapTab() {
     staleTime: 60_000,
   });
 
+  useEffect(() => {
+    if (!mapReady || !region || initialCameraAppliedRef.current) return;
+    const initialCamera = {
+      ...region,
+      latitudeDelta: INITIAL_MAP_DELTA,
+      longitudeDelta: INITIAL_MAP_DELTA,
+    };
+    initialCameraAppliedRef.current = true;
+    visibleRegionRef.current = initialCamera;
+    mapRef.current?.animateToRegion(initialCamera, 250);
+  }, [mapReady, region]);
+
   const onSubmitSearch = () => {
     const q = query.trim();
     router.push(q ? `/search?q=${encodeURIComponent(q)}` : "/search");
@@ -255,7 +269,10 @@ export default function MapTab() {
               left: 0,
               right: 0,
             }}
-            onMapReady={() => { visibleRegionRef.current = region; }}
+            onMapReady={() => {
+              visibleRegionRef.current = region;
+              setMapReady(true);
+            }}
             onRegionChangeComplete={onMapRegionChangeComplete}
             showsUserLocation
             showsMyLocationButton={false}
