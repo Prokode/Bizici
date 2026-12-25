@@ -42,7 +42,7 @@ type Region = {
   longitudeDelta: number;
 };
 
-const INITIAL_MAP_DELTA = 0.0055;
+const INITIAL_MAP_DELTA = 0.0045;
 
 const FALLBACK_REGION: Region = {
   latitude: 48.8566,
