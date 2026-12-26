@@ -30,6 +30,11 @@ export function serializeShop(
     name: s.name,
     marketName: s.marketName ?? null,
     brandPhotoUrl: s.brandPhotoUrl ?? null,
+    socialLinks: {
+      instagram: s.socialLinks?.instagram ?? null,
+      tiktok: s.socialLinks?.tiktok ?? null,
+      facebook: s.socialLinks?.facebook ?? null,
+    },
     stallInfo: s.stallInfo ?? null,
     countryCode: s.countryCode ?? null,
     city,

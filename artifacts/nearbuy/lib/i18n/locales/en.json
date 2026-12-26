@@ -59,6 +59,22 @@
     "outOfStock": "Out of stock",
     "duration": "{{minutes}} minutes"
   },
+  "shopSocial": {
+    "section": "Social media",
+    "follow": "Find the shop on",
+    "instagram": "Instagram",
+    "tiktok": "TikTok",
+    "facebook": "Facebook",
+    "instagramPlaceholder": "https://www.instagram.com/",
+    "tiktokPlaceholder": "https://www.tiktok.com/",
+    "facebookPlaceholder": "https://www.facebook.com/",
+    "newArrival": "New arrival",
+    "discover": "Discover",
+    "productOpen": "Discover {{name}}",
+    "openPlatform": "Open {{platform}} page",
+    "openError": "Could not open this page.",
+    "invalidLink": "Use an official HTTPS link for each network."
+  },
   "nav": {
     "map": "Map",
     "search": "Search",

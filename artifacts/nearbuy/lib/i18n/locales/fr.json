@@ -59,6 +59,22 @@
     "outOfStock": "Rupture de stock",
     "duration": "{{minutes}} minutes"
   },
+  "shopSocial": {
+    "section": "Réseaux sociaux",
+    "follow": "Retrouvez la boutique sur",
+    "instagram": "Instagram",
+    "tiktok": "TikTok",
+    "facebook": "Facebook",
+    "instagramPlaceholder": "https://www.instagram.com/",
+    "tiktokPlaceholder": "https://www.tiktok.com/",
+    "facebookPlaceholder": "https://www.facebook.com/",
+    "newArrival": "Nouveauté",
+    "discover": "Découvrir",
+    "productOpen": "Découvrir {{name}}",
+    "openPlatform": "Ouvrir la page {{platform}}",
+    "openError": "Impossible d’ouvrir cette page.",
+    "invalidLink": "Utilisez un lien HTTPS officiel pour chaque réseau."
+  },
   "nav": {
     "map": "Carte",
     "search": "Recherche",

@@ -15,6 +15,11 @@ export type PublicProductPreview = {
 
 export type PublicShop = {
   brandPhotoUrl?: string | null;
+  socialLinks?: {
+    instagram: string | null;
+    tiktok: string | null;
+    facebook: string | null;
+  } | null;
   currency?: ShopCurrency | null;
   id: string;
   sellerId: string;

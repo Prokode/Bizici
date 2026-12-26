@@ -182,6 +182,22 @@
     "screenTitle": "Modifier la boutique",
     "pinAdjustHint": "Utilisez les flèches pour ajuster l'emplacement de la boutique."
   },
+  "shopSocial": {
+    "section": "Réseaux sociaux",
+    "follow": "Retrouvez la boutique sur",
+    "instagram": "Instagram",
+    "tiktok": "TikTok",
+    "facebook": "Facebook",
+    "instagramPlaceholder": "https://www.instagram.com/",
+    "tiktokPlaceholder": "https://www.tiktok.com/",
+    "facebookPlaceholder": "https://www.facebook.com/",
+    "newArrival": "Nouveauté",
+    "discover": "Découvrir",
+    "productOpen": "Découvrir {{name}}",
+    "openPlatform": "Ouvrir la page {{platform}}",
+    "openError": "Impossible d’ouvrir cette page.",
+    "invalidLink": "Utilisez un lien HTTPS officiel pour chaque réseau."
+  },
   "addProduct": {
     "missingShop": "Boutique indisponible. Revenez en arrière et ouvrez à nouveau la boutique.",
     "invalidValues": "Saisissez un nom, un prix positif ou nul et une quantité entière positive ou nulle.",

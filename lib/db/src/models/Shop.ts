@@ -41,6 +41,15 @@ const ShopCurrencySchema = new Schema(
   { _id: false },
 );
 
+const ShopSocialLinksSchema = new Schema(
+  {
+    instagram: { type: String, default: null },
+    tiktok: { type: String, default: null },
+    facebook: { type: String, default: null },
+  },
+  { _id: false, timestamps: false },
+);
+
 // Embedded provider profile. Populated only when shop offers services
 // (kind === "services" or "hybrid"). All fields are nullable so a shop can
 // register first and complete the profile later.
@@ -105,6 +114,7 @@ const ShopSchema = new Schema(
     name: { type: String, required: true },
     marketName: { type: String, default: null },
     brandPhotoUrl: { type: String, default: null },
+    socialLinks: { type: ShopSocialLinksSchema, default: () => ({}) },
     stallInfo: { type: String, default: null },
     countryCode: {
       type: String,

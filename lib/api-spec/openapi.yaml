@@ -1667,6 +1667,8 @@ components:
         name: { type: string }
         marketName: { type: string, nullable: true }
         brandPhotoUrl: { type: string, nullable: true }
+        socialLinks:
+          $ref: "#/components/schemas/ShopSocialLinks"
         stallInfo: { type: string, nullable: true }
         countryCode: { type: string, nullable: true }
         city:
@@ -1732,6 +1734,21 @@ components:
         - ratingAvg
         - ratingCount
         - fulfillment
+
+    ShopSocialLinks:
+      type: object
+      properties:
+        instagram: { type: ["string", "null"], format: uri, maxLength: 2048 }
+        tiktok: { type: ["string", "null"], format: uri, maxLength: 2048 }
+        facebook: { type: ["string", "null"], format: uri, maxLength: 2048 }
+      required: [instagram, tiktok, facebook]
+
+    ShopSocialLinksUpdate:
+      type: object
+      properties:
+        instagram: { type: ["string", "null"], format: uri, maxLength: 2048 }
+        tiktok: { type: ["string", "null"], format: uri, maxLength: 2048 }
+        facebook: { type: ["string", "null"], format: uri, maxLength: 2048 }
 
     KycStatus:
       type: string
@@ -1877,6 +1894,8 @@ components:
           nullable: true
           minimum: 1
           maximum: 100
+        socialLinks:
+          $ref: "#/components/schemas/ShopSocialLinksUpdate"
 
     ShopOpenInput:
       type: object

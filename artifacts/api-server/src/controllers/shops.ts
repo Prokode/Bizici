@@ -13,6 +13,7 @@ import {
   City,
 } from "@workspace/db";
 import { serializeShop } from "../lib/serialize";
+import { parseShopSocialLinks } from "../lib/shopSocialLinks";
 import {
   parseShopLocationInput,
   resolveShopLocationSelection,
@@ -181,6 +182,7 @@ export const shopsController = {
       kind,
       fulfillment,
       deliveryRadiusKm,
+      socialLinks,
     } = req.body ?? {};
     const update: any = {};
     if (typeof name === "string") update.name = name;
@@ -203,6 +205,16 @@ export const shopsController = {
       update.deliveryRadiusKm = null;
     } else if (typeof deliveryRadiusKm === "number") {
       update.deliveryRadiusKm = Math.min(Math.max(deliveryRadiusKm, 1), 100);
+    }
+    if (socialLinks !== undefined) {
+      const parsedSocialLinks = parseShopSocialLinks(socialLinks);
+      if (!parsedSocialLinks.success) {
+        res.status(400).json({ error: "Invalid social links" });
+        return;
+      }
+      for (const [network, url] of Object.entries(parsedSocialLinks.values)) {
+        update[`socialLinks.${network}`] = url;
+      }
     }
     const shop = await Shop.findByIdAndUpdate(req.params.shopId, update, {
       new: true,

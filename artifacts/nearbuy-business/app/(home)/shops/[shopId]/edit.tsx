@@ -23,6 +23,36 @@ import { useTranslation } from "react-i18next";
 import { ShopKindSelector } from "@/components/ShopKindSelector";
 import { ShopFulfillmentSelector } from "@/components/ShopFulfillmentSelector";
 
+type SocialNetwork = "instagram" | "tiktok" | "facebook";
+
+const SOCIAL_LINK_HOSTS: Record<SocialNetwork, ReadonlySet<string>> = {
+  instagram: new Set(["instagram.com", "www.instagram.com"]),
+  tiktok: new Set(["tiktok.com", "www.tiktok.com", "m.tiktok.com"]),
+  facebook: new Set([
+    "facebook.com",
+    "www.facebook.com",
+    "m.facebook.com",
+    "fb.com",
+    "www.fb.com",
+  ]),
+};
+
+function isValidSocialUrl(network: SocialNetwork, value: string): boolean {
+  if (!value.trim()) return true;
+  try {
+    const url = new URL(value.trim());
+    return (
+      url.protocol === "https:" &&
+      !url.port &&
+      !url.username &&
+      !url.password &&
+      SOCIAL_LINK_HOSTS[network].has(url.hostname.toLowerCase())
+    );
+  } catch {
+    return false;
+  }
+}
+
 export default function EditShopScreen() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
@@ -44,6 +74,9 @@ export default function EditShopScreen() {
   const [name, setName] = useState("");
   const [marketName, setMarketName] = useState("");
   const [stallInfo, setStallInfo] = useState("");
+  const [instagram, setInstagram] = useState("");
+  const [tiktok, setTiktok] = useState("");
+  const [facebook, setFacebook] = useState("");
   const [kind, setKind] = useState<ShopUpdateInputKind>("products");
   const [fulfillment, setFulfillment] = useState<ShopFulfillment>("pickup_only");
   const [deliveryRadiusStr, setDeliveryRadiusStr] = useState("");
@@ -57,6 +90,9 @@ export default function EditShopScreen() {
       setName(shop.name);
       setMarketName(shop.marketName ?? "");
       setStallInfo(shop.stallInfo ?? "");
+      setInstagram(shop.socialLinks?.instagram ?? "");
+      setTiktok(shop.socialLinks?.tiktok ?? "");
+      setFacebook(shop.socialLinks?.facebook ?? "");
       setKind(shop.kind ?? "products");
       setFulfillment(shop.fulfillment ?? "pickup_only");
       setDeliveryRadiusStr(
@@ -69,6 +105,14 @@ export default function EditShopScreen() {
   const handleSave = () => {
     if (!location || !shopId || !isSeller || updateShop.isPending) return;
     setError(null);
+    if (
+      !isValidSocialUrl("instagram", instagram) ||
+      !isValidSocialUrl("tiktok", tiktok) ||
+      !isValidSocialUrl("facebook", facebook)
+    ) {
+      setError(t("shopSocial.invalidLink"));
+      return;
+    }
     updateShop.mutate(
       {
         shopId: shopId as string,
@@ -83,6 +127,11 @@ export default function EditShopScreen() {
           deliveryRadiusKm: deliveryRadiusStr.trim()
             ? parseInt(deliveryRadiusStr, 10)
             : null,
+          socialLinks: {
+            instagram: instagram.trim() || null,
+            tiktok: tiktok.trim() || null,
+            facebook: facebook.trim() || null,
+          },
         },
       },
       {
@@ -109,6 +158,42 @@ export default function EditShopScreen() {
           <Input label={t("editShop.name")} value={name} onChangeText={setName} />
           <Input label={t("editShop.marketName")} value={marketName} onChangeText={setMarketName} />
           <Input label={t("editShop.stallInfo")} value={stallInfo} onChangeText={setStallInfo} />
+          <Text style={{ color: colors.foreground, fontFamily: "PlusJakartaSans_700Bold", fontSize: 17, marginTop: 8 }}>
+            {t("shopSocial.section")}
+          </Text>
+          <Input
+            label={t("shopSocial.instagram")}
+            placeholder={t("shopSocial.instagramPlaceholder")}
+            value={instagram}
+            onChangeText={setInstagram}
+            autoCapitalize="none"
+            autoCorrect={false}
+            keyboardType="url"
+            maxLength={2048}
+            testID="shop-social-instagram"
+          />
+          <Input
+            label={t("shopSocial.tiktok")}
+            placeholder={t("shopSocial.tiktokPlaceholder")}
+            value={tiktok}
+            onChangeText={setTiktok}
+            autoCapitalize="none"
+            autoCorrect={false}
+            keyboardType="url"
+            maxLength={2048}
+            testID="shop-social-tiktok"
+          />
+          <Input
+            label={t("shopSocial.facebook")}
+            placeholder={t("shopSocial.facebookPlaceholder")}
+            value={facebook}
+            onChangeText={setFacebook}
+            autoCapitalize="none"
+            autoCorrect={false}
+            keyboardType="url"
+            maxLength={2048}
+            testID="shop-social-facebook"
+          />
           <ShopKindSelector value={kind} onChange={setKind} />
           {kind !== "services" ? (
             <>

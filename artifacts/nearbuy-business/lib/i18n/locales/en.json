@@ -182,6 +182,22 @@
     "screenTitle": "Edit shop",
     "pinAdjustHint": "Use the arrows to fine-tune your shop's pin."
   },
+  "shopSocial": {
+    "section": "Social media",
+    "follow": "Find the shop on",
+    "instagram": "Instagram",
+    "tiktok": "TikTok",
+    "facebook": "Facebook",
+    "instagramPlaceholder": "https://www.instagram.com/",
+    "tiktokPlaceholder": "https://www.tiktok.com/",
+    "facebookPlaceholder": "https://www.facebook.com/",
+    "newArrival": "New arrival",
+    "discover": "Discover",
+    "productOpen": "Discover {{name}}",
+    "openPlatform": "Open {{platform}} page",
+    "openError": "Could not open this page.",
+    "invalidLink": "Use an official HTTPS link for each network."
+  },
   "addProduct": {
     "missingShop": "Shop unavailable. Go back and open the shop again.",
     "invalidValues": "Enter a name, a valid non-negative price, and a whole-number quantity.",

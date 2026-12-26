@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from "react";
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, Image, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import { Feather, Ionicons } from "@expo/vector-icons";
+import { LinearGradient } from "expo-linear-gradient";
 import { useTranslation } from "react-i18next";
 import { useColors } from "@/hooks/useColors";
 import { ProductGallery } from "@/components/ProductGallery";
@@ -43,6 +44,7 @@ export function ShopCatalog({
 }: Props) {
   const colors = useColors();
   const { t } = useTranslation();
+  const { width: windowWidth } = useWindowDimensions();
   const likes = useCatalogLikes(shopId, returnTo);
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
   const categories = useMemo(() => {
@@ -58,6 +60,7 @@ export function ShopCatalog({
   const visibleProducts = filterCatalogCategory(filteredProducts, selectedCategoryId);
   const visibleServices = filterCatalogCategory(services, selectedCategoryId);
   const muted = { color: colors.mutedForeground };
+  const featuredCardWidth = Math.max(220, Math.min(340, windowWidth - 64));
 
   const section = (title: string, kind: "product" | "service", items: (CatalogProduct | CatalogService)[], horizontal = true, popular = false) => (
     <View style={styles.section} key={`${kind}-${title}`}>
@@ -143,7 +146,91 @@ export function ShopCatalog({
     </View>;
   }
 
+  const renderNewestProducts = () => (
+    <View style={styles.section} testID="catalog-new-product-carousel">
+      <View style={styles.featuredHeading}>
+        <View>
+          <Text style={[styles.sectionTitle, { color: colors.foreground }]}>
+            {t("catalog.newProducts")}
+          </Text>
+        </View>
+        <Feather name="arrow-right" size={20} color={colors.primary} />
+      </View>
+      <ScrollView
+        horizontal
+        nestedScrollEnabled
+        showsHorizontalScrollIndicator={false}
+        contentContainerStyle={styles.featuredRail}
+        testID="catalog-new-product-rail"
+      >
+        {newestProducts.map((item, index) => (
+          <Pressable
+            key={item.id}
+            accessibilityRole="button"
+            accessibilityLabel={t("shopSocial.productOpen", { name: item.name })}
+            testID={`catalog-new-product-${item.id}`}
+            onPress={() => onAskProduct?.(item)}
+            style={({ pressed }) => [
+              styles.featuredCard,
+              { width: featuredCardWidth, backgroundColor: colors.muted, opacity: pressed ? 0.9 : 1 },
+            ]}
+          >
+            {item.photos?.[0] ? (
+              <Image
+                source={{ uri: item.photos[0] }}
+                style={styles.featuredImage}
+                resizeMode="cover"
+                accessibilityIgnoresInvertColors
+              />
+            ) : (
+                <View style={[styles.featuredNoPhoto, { backgroundColor: colors.secondary }]}>
+                <Feather name="package" size={36} color={colors.secondaryForeground} />
+              </View>
+            )}
+            <LinearGradient
+              pointerEvents="none"
+              colors={["transparent", colors.overlay]}
+              style={StyleSheet.absoluteFill}
+            />
+            <View style={styles.featuredTopRow}>
+              <View style={[styles.featuredBadge, { backgroundColor: colors.primary }]}>
+                <Text style={[styles.featuredBadgeText, { color: colors.primaryForeground }]}>
+                  {t("shopSocial.newArrival")}
+                </Text>
+              </View>
+              <Text style={[styles.featuredIndex, { color: colors.onImage, backgroundColor: colors.overlay }]}>
+                {index + 1} / {newestProducts.length}
+              </Text>
+            </View>
+            <View style={styles.featuredInfo}>
+              {item.brand ? (
+                <Text style={[styles.featuredBrand, { color: colors.onImage }]} numberOfLines={1}>
+                  {item.brand}
+                </Text>
+              ) : null}
+              <Text style={[styles.featuredName, { color: colors.onImage }]} numberOfLines={2}>
+                {item.name}
+              </Text>
+              <View style={styles.featuredBottomRow}>
+                <Text style={[styles.featuredPrice, { color: colors.onImage }]}>
+                  {formatPrice(item.price, currency)}
+                </Text>
+                <View style={[styles.featuredAction, { backgroundColor: colors.secondary }]}>
+                  <Text style={[styles.featuredActionText, { color: colors.secondaryForeground }]}>
+                    {t("shopSocial.discover")}
+                  </Text>
+                  <Feather name="arrow-right" size={15} color={colors.secondaryForeground} />
+                </View>
+              </View>
+            </View>
+          </Pressable>
+        ))}
+      </ScrollView>
+    </View>
+  );
+
   return <View style={styles.root}>
+    {newestProducts.length > 0 ? renderNewestProducts() : null}
     <View style={styles.headingRow}>
       <View><Text style={[styles.catalogTitle, { color: colors.foreground }]}>{t("catalog.title")}</Text>
         <Text style={[styles.catalogSubtitle, muted]}>{t("catalog.subtitle")}</Text></View>
@@ -152,7 +239,6 @@ export function ShopCatalog({
           <View style={styles.loadingLikes}><Feather name="refresh-cw" size={16} color={colors.primary} /><Text style={[styles.meta, muted]}>{t("catalog.likesError")}</Text></View>}
       </Pressable> : null}
     </View>
-    {products.length > 0 && section(t("catalog.newProducts"), "product", newestProducts)}
     {services.length > 0 && section(t("catalog.newServices"), "service", newestServices)}
     {products.length > 0 && section(t("catalog.mostLikedProducts"), "product", likedProducts, true, true)}
     {services.length > 0 && section(t("catalog.mostLikedServices"), "service", likedServices, true, true)}
@@ -187,6 +273,22 @@ const styles = StyleSheet.create({
   loadingLikes: { flexDirection: "row", alignItems: "center", gap: 6 },
   section: { gap: 9 },
   sectionTitle: { fontSize: 17, fontWeight: "800" },
+  featuredHeading: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
+  featuredRail: { gap: 12, paddingRight: 20 },
+  featuredCard: { aspectRatio: 1.22, borderRadius: 24, overflow: "hidden", justifyContent: "space-between" },
+  featuredImage: { ...StyleSheet.absoluteFillObject },
+  featuredNoPhoto: { ...StyleSheet.absoluteFillObject, alignItems: "center", justifyContent: "center" },
+  featuredTopRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", padding: 14 },
+  featuredBadge: { paddingHorizontal: 12, paddingVertical: 7, borderRadius: 999 },
+  featuredBadgeText: { fontSize: 11, fontWeight: "800", letterSpacing: 0.5, textTransform: "uppercase" },
+  featuredIndex: { paddingHorizontal: 9, paddingVertical: 6, borderRadius: 999, fontSize: 11, fontWeight: "700" },
+  featuredInfo: { padding: 16, gap: 5 },
+  featuredBrand: { fontSize: 11, fontWeight: "700", opacity: 0.9, textTransform: "uppercase" },
+  featuredName: { fontSize: 22, lineHeight: 26, fontWeight: "800" },
+  featuredBottomRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8, marginTop: 5 },
+  featuredPrice: { fontSize: 18, fontWeight: "800", flexShrink: 1 },
+  featuredAction: { minHeight: 40, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 7, paddingHorizontal: 12, borderRadius: 999 },
+  featuredActionText: { fontSize: 12, fontWeight: "800" },
   rail: { gap: 10, paddingRight: 18 },
   card: { borderWidth: 1, borderRadius: 16, padding: 10, gap: 6, overflow: "hidden" },
   railCard: { width: 214 },

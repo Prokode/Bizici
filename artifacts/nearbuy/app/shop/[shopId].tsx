@@ -1,7 +1,7 @@
 import React from "react";
 import { useCurrency } from "@/contexts/CurrencyContext";
 import { CurrencyConversionNote, CurrencyPreference } from "@/components/CurrencyPreference";
-import { ActivityIndicator, Linking, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, Alert, Linking, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { Feather } from "@expo/vector-icons";
 import { Stack, router, useLocalSearchParams } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -18,6 +18,35 @@ import { ZoomablePhoto } from "@/components/ZoomablePhoto";
 import { ShopProductFilters, useShopProductFilters } from "@/components/ShopProductFilters";
 import { ShopCatalog } from "@/components/ShopCatalog";
 import { FavoriteShopButton } from "@/components/FavoriteShopButton";
+
+type SocialNetwork = "instagram" | "tiktok" | "facebook";
+
+const SOCIAL_LINK_HOSTS: Record<SocialNetwork, ReadonlySet<string>> = {
+  instagram: new Set(["instagram.com", "www.instagram.com"]),
+  tiktok: new Set(["tiktok.com", "www.tiktok.com", "m.tiktok.com"]),
+  facebook: new Set([
+    "facebook.com",
+    "www.facebook.com",
+    "m.facebook.com",
+    "fb.com",
+    "www.fb.com",
+  ]),
+};
+
+function isValidSocialUrl(network: SocialNetwork, value: string): boolean {
+  try {
+    const url = new URL(value);
+    return (
+      url.protocol === "https:" &&
+      !url.port &&
+      !url.username &&
+      !url.password &&
+      SOCIAL_LINK_HOSTS[network].has(url.hostname.toLowerCase())
+    );
+  } catch {
+    return false;
+  }
+}
 
 export default function ShopDetails() {
   const { shopId } = useLocalSearchParams<{ shopId: string }>();
@@ -43,73 +72,135 @@ export default function ShopDetails() {
   const text = { color: colors.foreground };
   const muted = { color: colors.mutedForeground };
   const card = [styles.card, { backgroundColor: colors.card, borderColor: colors.border }];
+  const socialLinks: { network: SocialNetwork; url: string }[] = shop
+    ? (
+        [
+          ["instagram", shop.socialLinks?.instagram],
+          ["tiktok", shop.socialLinks?.tiktok],
+          ["facebook", shop.socialLinks?.facebook],
+        ] as const
+      )
+        .filter(
+          (entry): entry is readonly [SocialNetwork, string] =>
+            typeof entry[1] === "string" &&
+            isValidSocialUrl(entry[0], entry[1]),
+        )
+        .map(([network, url]) => ({ network, url }))
+    : [];
+
+  const openSocialPage = (network: SocialNetwork, url: string) => {
+    if (!isValidSocialUrl(network, url)) {
+      Alert.alert(t("shopSocial.openError"));
+      return;
+    }
+    void Linking.openURL(url).catch(() =>
+      Alert.alert(t("shopSocial.openError")),
+    );
+  };
+
   return (
     <View style={{ flex: 1, backgroundColor: colors.background }}>
       <Stack.Screen options={{ title: shop?.name ?? t("shopDetails.title") }} />
-      <ScrollView contentContainerStyle={{ padding: 20, paddingTop: insets.top + 12, gap: 16, paddingBottom: insets.bottom + 24 }}>
-        <View style={styles.topBar}>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={t("common.back")}
-            testID="shop-back"
-            onPress={() => router.canGoBack() ? router.back() : router.replace("/")}
-            style={({ pressed }) => [styles.back, { backgroundColor: colors.card, borderColor: colors.border, opacity: pressed ? 0.7 : 1 }]}
-          >
-            <Feather name="arrow-left" size={18} color={colors.foreground} />
-            <Text style={[styles.backText, text]}>{t("common.back")}</Text>
-          </Pressable>
-          {shop && <CurrencyPreference compact showDetails={false} currencyCode={shop.currency?.code} />}
-        </View>
-        {detail.isLoading ? <ActivityIndicator color={colors.primary} /> :
-          detail.isError || !shop ? (
-            <View style={card}>
+      <ScrollView contentContainerStyle={{ gap: 16, paddingBottom: insets.bottom + 24 }}>
+        <View style={[styles.hero, { backgroundColor: colors.primary, paddingTop: insets.top + 12 }]}>
+          <View style={styles.topBar}>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={t("common.back")}
+              testID="shop-back"
+              onPress={() => router.canGoBack() ? router.back() : router.replace("/")}
+              style={({ pressed }) => [
+                styles.back,
+                {
+                  backgroundColor: colors.secondary,
+                  borderColor: colors.secondary,
+                  opacity: pressed ? 0.78 : 1,
+                },
+              ]}
+            >
+              <Feather name="arrow-left" size={18} color={colors.secondaryForeground} />
+              <Text style={[styles.backText, { color: colors.secondaryForeground }]}>{t("common.back")}</Text>
+            </Pressable>
+            {shop && <CurrencyPreference compact showDetails={false} currencyCode={shop.currency?.code} />}
+          </View>
+          {detail.isLoading ? (
+            <ActivityIndicator color={colors.primaryForeground} />
+          ) : detail.isError || !shop ? (
+            <View style={[styles.errorPanel, { backgroundColor: colors.card }]}>
               <Text style={text}>{t("shopDetails.unavailable")}</Text>
               <Button title={t("common.retry")} onPress={() => detail.refetch()} />
             </View>
           ) : (
             <>
-              <View style={[styles.hero, { backgroundColor: colors.card, borderColor: colors.border }]}>
-                <View style={styles.identityRow}>
-                  <BrandPhoto uri={shop.brandPhotoUrl} name={shop.name} size={58} style={{ borderRadius: 16 }} />
-                  <View style={styles.identityContent}>
-                    <Text style={[styles.title, text]} numberOfLines={2}>{shop.name}</Text>
-                    <View style={styles.chips}>
-                      <View style={[styles.chip, { backgroundColor: shop.isOpen ? colors.accent : colors.muted }]}>
-                        <View style={[styles.dot, { backgroundColor: shop.isOpen ? colors.success : colors.mutedForeground }]} />
-                        <Text style={[styles.chipText, { color: shop.isOpen ? colors.success : colors.mutedForeground }]}>{t(shop.isOpen ? "shop.openNow" : "shop.closed")}</Text>
-                      </View>
-                      <View style={[styles.chip, { backgroundColor: colors.muted }]}>
-                        <Feather name="star" size={13} color={colors.primary} />
-                        <Text style={[styles.chipText, text]}>{t("shopDetails.rating", { rating: shop.ratingAvg.toFixed(1), count: shop.ratingCount })}</Text>
-                      </View>
-                    </View>
-                  </View>
+              <View style={styles.identityRow}>
+                <View style={[styles.brandPhotoRing, { borderColor: colors.primaryForeground }]}>
+                  <BrandPhoto uri={shop.brandPhotoUrl} name={shop.name} size={68} style={{ borderRadius: 18 }} />
                 </View>
-                {(!!shop.marketName || !!shop.stallInfo) && (
-                  <View style={styles.infoRow}>
-                    <Feather name="map-pin" size={15} color={colors.mutedForeground} />
-                    <Text style={[styles.infoText, text]} numberOfLines={2}>{[shop.marketName, shop.stallInfo].filter(Boolean).join(" · ")}</Text>
-                  </View>
-                )}
-                {!!shop.fulfillment && (
-                  <View style={styles.infoRow}>
-                    <Feather name="truck" size={15} color={colors.mutedForeground} />
-                    <Text style={[styles.infoText, text]} numberOfLines={2}>
-                      {t(`shopDetails.${shop.fulfillment}`)}
-                      {shop.fulfillment !== "pickup_only" && shop.deliveryRadiusKm != null ? ` · ${t("shopDetails.deliveryRadius", { km: shop.deliveryRadiusKm })}` : ""}
+                <View style={styles.identityContent}>
+                  <Text style={[styles.title, { color: colors.primaryForeground }]} numberOfLines={2}>{shop.name}</Text>
+                  {!!(shop.marketName || shop.stallInfo) && (
+                    <Text style={[styles.heroSubtext, { color: colors.primaryForeground }]} numberOfLines={2}>
+                      {[shop.marketName, shop.stallInfo].filter(Boolean).join(" · ")}
                     </Text>
-                  </View>
-                )}
-                <View style={styles.actions}>
-                  <FavoriteShopButton shopId={shop.id} name={shop.name} compact />
-                  <View style={{ flex: 1, minWidth: 0 }}>
-                    <Button title={t("shop.directions")} variant="outline" size="sm" numberOfLines={1} fullWidth icon={<Feather name="navigation" size={16} color={colors.primary} />} onPress={() => Linking.openURL(`https://www.google.com/maps/dir/?api=1&destination=${shop.latitude},${shop.longitude}`)} />
-                  </View>
-                  <View style={{ flex: 1, minWidth: 0 }}>
-                    <Button title={t("shop.chatShort")} accessibilityLabel={t("shop.chat")} size="sm" numberOfLines={1} fullWidth icon={<Feather name="message-circle" size={16} color={colors.primaryForeground} />} onPress={() => router.push(chatShopHref(shop.id) as never)} />
-                  </View>
+                  )}
                 </View>
               </View>
+              <View style={styles.chips}>
+                <View style={[styles.chip, { backgroundColor: colors.secondary }]}>
+                  <View style={[styles.dot, { backgroundColor: shop.isOpen ? colors.success : colors.mutedForeground }]} />
+                  <Text style={[styles.chipText, { color: colors.secondaryForeground }]}>{t(shop.isOpen ? "shop.openNow" : "shop.closed")}</Text>
+                </View>
+                <View style={[styles.chip, { backgroundColor: colors.secondary }]}>
+                  <Feather name="star" size={13} color={colors.secondaryForeground} />
+                  <Text style={[styles.chipText, { color: colors.secondaryForeground }]}>{t("shopDetails.rating", { rating: shop.ratingAvg.toFixed(1), count: shop.ratingCount })}</Text>
+                </View>
+              </View>
+              {!!shop.fulfillment && (
+                <View style={styles.infoRow}>
+                  <Feather name="truck" size={15} color={colors.primaryForeground} />
+                  <Text style={[styles.infoText, { color: colors.primaryForeground }]} numberOfLines={2}>
+                    {t(`shopDetails.${shop.fulfillment}`)}
+                    {shop.fulfillment !== "pickup_only" && shop.deliveryRadiusKm != null ? ` · ${t("shopDetails.deliveryRadius", { km: shop.deliveryRadiusKm })}` : ""}
+                  </Text>
+                </View>
+              )}
+              <View style={styles.actions}>
+                <FavoriteShopButton shopId={shop.id} name={shop.name} compact />
+                <View style={{ flex: 1, minWidth: 0 }}>
+                  <Button title={t("shop.directions")} variant="secondary" size="sm" numberOfLines={1} fullWidth icon={<Feather name="navigation" size={16} color={colors.secondaryForeground} />} onPress={() => Linking.openURL(`https://www.google.com/maps/dir/?api=1&destination=${shop.latitude},${shop.longitude}`)} />
+                </View>
+                <View style={{ flex: 1, minWidth: 0 }}>
+                  <Button title={t("shop.chatShort")} accessibilityLabel={t("shop.chat")} variant="secondary" size="sm" numberOfLines={1} fullWidth icon={<Feather name="message-circle" size={16} color={colors.secondaryForeground} />} onPress={() => router.push(chatShopHref(shop.id) as never)} />
+                </View>
+              </View>
+              {socialLinks.length > 0 && (
+                <View style={styles.socialSection}>
+                  <Text style={[styles.socialCaption, { color: colors.primaryForeground }]}>{t("shopSocial.follow")}</Text>
+                  <View style={styles.socialLinks}>
+                    {socialLinks.map(({ network, url }) => (
+                      <Pressable
+                        key={network}
+                        accessibilityRole="link"
+                        accessibilityLabel={t("shopSocial.openPlatform", { platform: t(`shopSocial.${network}`) })}
+                        testID={`shop-social-${network}`}
+                        onPress={() => openSocialPage(network, url)}
+                        style={({ pressed }) => [
+                          styles.socialLink,
+                          { backgroundColor: colors.secondary, opacity: pressed ? 0.78 : 1 },
+                        ]}
+                      >
+                        <Feather name="external-link" size={14} color={colors.secondaryForeground} />
+                        <Text style={[styles.socialLinkText, { color: colors.secondaryForeground }]}>{t(`shopSocial.${network}`)}</Text>
+                      </Pressable>
+                    ))}
+                  </View>
+                </View>
+              )}
+            </>
+          )}
+        </View>
+        {!!shop && !detail.isError && (
+          <View style={styles.detailSections}>
               <ShopCatalog
                 shopId={shop.id}
                 returnTo={`/shop/${shop.id}`}
@@ -150,8 +241,8 @@ export default function ShopDetails() {
                 ratingCount={shop.ratingCount}
                 returnTo={`/shop/${shop.id}`}
               />
-            </>
-          )}
+          </View>
+        )}
       </ScrollView>
     </View>
   );
@@ -163,16 +254,25 @@ const styles = StyleSheet.create({
   topBar: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   back: { alignSelf: "flex-start", flexDirection: "row", alignItems: "center", gap: 8, paddingVertical: 9, paddingHorizontal: 14, borderRadius: 999, borderWidth: 1 },
   backText: { fontSize: 15, fontWeight: "600" },
-  hero: { borderWidth: 1, borderRadius: 20, padding: 14, gap: 10 },
+  hero: { paddingHorizontal: 20, paddingBottom: 22, gap: 16, borderBottomLeftRadius: 28, borderBottomRightRadius: 28 },
+  errorPanel: { borderRadius: 18, padding: 16, gap: 12 },
   identityRow: { flexDirection: "row", alignItems: "center", gap: 12 },
   identityContent: { flex: 1, minWidth: 0, gap: 7 },
+  brandPhotoRing: { borderRadius: 22, borderWidth: 2, padding: 3 },
   chips: { flexDirection: "row", flexWrap: "wrap", gap: 6 },
   chip: { flexDirection: "row", alignItems: "center", gap: 5, paddingVertical: 5, paddingHorizontal: 8, borderRadius: 999 },
   chipText: { fontSize: 12, fontWeight: "600" },
   dot: { width: 7, height: 7, borderRadius: 4 },
   infoRow: { flexDirection: "row", alignItems: "center", gap: 8 },
-  infoText: { fontSize: 14, flex: 1 },
+  infoText: { fontSize: 14, flex: 1, lineHeight: 20 },
+  heroSubtext: { fontSize: 13, lineHeight: 18, opacity: 0.92 },
   actions: { flexDirection: "row", gap: 8, marginTop: 1 },
+  socialSection: { gap: 8 },
+  socialCaption: { fontSize: 13, fontWeight: "700" },
+  socialLinks: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
+  socialLink: { minHeight: 40, flexDirection: "row", alignItems: "center", gap: 7, paddingHorizontal: 12, borderRadius: 999 },
+  socialLinkText: { fontSize: 13, fontWeight: "700" },
+  detailSections: { gap: 16, paddingHorizontal: 20 },
   price: { fontSize: 18, fontWeight: "800" },
   heading: { fontSize: 18, fontWeight: "700" },
   section: { fontSize: 20, fontWeight: "800", marginTop: 8 },
