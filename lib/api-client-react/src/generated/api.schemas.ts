@@ -153,6 +153,108 @@ export interface PublicProductSearchHit {
   distanceMeters: number;
 }
 
+export type CatalogReportInputTargetType = typeof CatalogReportInputTargetType[keyof typeof CatalogReportInputTargetType];
+
+
+export const CatalogReportInputTargetType = {
+  product: 'product',
+  shop: 'shop',
+} as const;
+
+export type CatalogReportInputReason = typeof CatalogReportInputReason[keyof typeof CatalogReportInputReason];
+
+
+export const CatalogReportInputReason = {
+  misleading: 'misleading',
+  inappropriate: 'inappropriate',
+  age_check_needed: 'age_check_needed',
+} as const;
+
+export interface CatalogReportInput {
+  targetType: CatalogReportInputTargetType;
+  /**
+     * @minLength 24
+     * @maxLength 24
+     */
+  targetId: string;
+  reason: CatalogReportInputReason;
+  /** @maxLength 1000 */
+  message?: string;
+}
+
+export type CatalogReportStatusInputStatus = typeof CatalogReportStatusInputStatus[keyof typeof CatalogReportStatusInputStatus];
+
+
+export const CatalogReportStatusInputStatus = {
+  reviewing: 'reviewing',
+  resolved: 'resolved',
+  dismissed: 'dismissed',
+} as const;
+
+export interface CatalogReportStatusInput {
+  status: CatalogReportStatusInputStatus;
+}
+
+export type CatalogReportTargetType = typeof CatalogReportTargetType[keyof typeof CatalogReportTargetType];
+
+
+export const CatalogReportTargetType = {
+  product: 'product',
+  shop: 'shop',
+} as const;
+
+export type CatalogReportReason = typeof CatalogReportReason[keyof typeof CatalogReportReason];
+
+
+export const CatalogReportReason = {
+  misleading: 'misleading',
+  inappropriate: 'inappropriate',
+  age_check_needed: 'age_check_needed',
+} as const;
+
+export type CatalogReportStatus = typeof CatalogReportStatus[keyof typeof CatalogReportStatus];
+
+
+export const CatalogReportStatus = {
+  new: 'new',
+  reviewing: 'reviewing',
+  resolved: 'resolved',
+  dismissed: 'dismissed',
+} as const;
+
+export type CatalogReportNotificationStatus = typeof CatalogReportNotificationStatus[keyof typeof CatalogReportNotificationStatus];
+
+
+export const CatalogReportNotificationStatus = {
+  not_configured: 'not_configured',
+  sent: 'sent',
+  failed: 'failed',
+} as const;
+
+export interface CatalogReport {
+  id: string;
+  reporterId: string;
+  reporterName: string | null;
+  targetType: CatalogReportTargetType;
+  targetId: string;
+  targetName: string;
+  shopName: string | null;
+  reason: CatalogReportReason;
+  message: string | null;
+  status: CatalogReportStatus;
+  notificationStatus: CatalogReportNotificationStatus;
+  notificationSentAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface AdminCatalogReportPage {
+  items: CatalogReport[];
+  page: number;
+  pageSize: number;
+  total: number;
+}
+
 export type PublicExchangeRatesRates = {[key: string]: number};
 
 export interface PublicExchangeRates {
@@ -419,6 +521,43 @@ export interface Me {
   countryCode?: string | null;
   city?: City | null;
   shops: ShopWithRole[];
+}
+
+export interface AgeVerificationInput {
+  birthDate: string;
+  confirmed: boolean;
+}
+
+/**
+ * @nullable
+ */
+export type AgeVerificationStatusResult = typeof AgeVerificationStatusResult[keyof typeof AgeVerificationStatusResult] | null;
+
+
+export const AgeVerificationStatusResult = {
+  adult: 'adult',
+  underage: 'underage',
+} as const;
+
+/**
+ * @nullable
+ */
+export type AgeVerificationStatusMethod = typeof AgeVerificationStatusMethod[keyof typeof AgeVerificationStatusMethod] | null;
+
+
+export const AgeVerificationStatusMethod = {
+  self_attestation: 'self_attestation',
+} as const;
+
+export interface AgeVerificationStatus {
+  /** @nullable */
+  result: AgeVerificationStatusResult;
+  /** @nullable */
+  checkedAt: string | null;
+  /** @nullable */
+  method: AgeVerificationStatusMethod;
+  /** @nullable */
+  ruleVersion: string | null;
 }
 
 export interface UserLocationInput {
@@ -759,6 +898,7 @@ export interface Product {
   reviews: number;
   totalSell: number;
   applyDiscount: boolean;
+  ageRestricted: boolean;
   tags: string[];
   stockStatus: ProductStockStatus;
   imageUrl?: string | null;
@@ -796,6 +936,7 @@ export interface ProductCreateInput {
   category?: string | null;
   stockStatus?: ProductCreateInputStockStatus;
   applyDiscount?: boolean;
+  ageRestricted?: boolean;
 }
 
 export type ProductUpdateInputStockStatus = typeof ProductUpdateInputStockStatus[keyof typeof ProductUpdateInputStockStatus];
@@ -825,6 +966,7 @@ export interface ProductUpdateInput {
   imageUrl?: string | null;
   stockStatus?: ProductUpdateInputStockStatus;
   applyDiscount?: boolean;
+  ageRestricted?: boolean;
 }
 
 export interface AnalyzePhotoInput {
@@ -1245,6 +1387,13 @@ export type CompleteProductPhotoUpload200 = {
   photoPath: string;
 };
 
+export type GetPublicProductPhotoParams = {
+/**
+ * Server-issued short-lived access for an age-restricted product image.
+ */
+ageAccess?: string;
+};
+
 export type RequestShopBrandPhotoUploadBodyContentType = typeof RequestShopBrandPhotoUploadBodyContentType[keyof typeof RequestShopBrandPhotoUploadBodyContentType];
 
 
@@ -1323,6 +1472,38 @@ export type SearchPublicProductsScope = typeof SearchPublicProductsScope[keyof t
 
 export const SearchPublicProductsScope = {
   all: 'all',
+} as const;
+
+export type ListAdminCatalogReportsParams = {
+status?: ListAdminCatalogReportsStatus;
+targetType?: ListAdminCatalogReportsTargetType;
+/**
+ * @minimum 1
+ */
+page?: number;
+/**
+ * @minimum 1
+ * @maximum 100
+ */
+pageSize?: number;
+};
+
+export type ListAdminCatalogReportsStatus = typeof ListAdminCatalogReportsStatus[keyof typeof ListAdminCatalogReportsStatus];
+
+
+export const ListAdminCatalogReportsStatus = {
+  new: 'new',
+  reviewing: 'reviewing',
+  resolved: 'resolved',
+  dismissed: 'dismissed',
+} as const;
+
+export type ListAdminCatalogReportsTargetType = typeof ListAdminCatalogReportsTargetType[keyof typeof ListAdminCatalogReportsTargetType];
+
+
+export const ListAdminCatalogReportsTargetType = {
+  product: 'product',
+  shop: 'shop',
 } as const;
 
 export type UnregisterPushTokenBody = {

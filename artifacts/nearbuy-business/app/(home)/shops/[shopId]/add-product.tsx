@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from "react";
-import { Alert, StyleSheet, Text, View, Platform, TouchableOpacity, ScrollView } from "react-native";
+import { Alert, StyleSheet, Text, View, Platform, TouchableOpacity, ScrollView, Switch } from "react-native";
 import { useColors } from "@/hooks/useColors";
 import { useShopId } from "@/hooks/useShopId";
 import { Button } from "@/components/ui/Button";
@@ -62,6 +62,7 @@ export default function AddProductScreen() {
   const [sizeInput, setSizeInput] = useState("");
   const [categoryIds, setCategoryIds] = useState<string[]>([]);
   const [photos, setPhotos] = useState<string[]>([]);
+  const [ageRestricted, setAgeRestricted] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
   const [isUploading, setIsUploading] = useState(false);
   const saveLock = useRef(false);
@@ -88,6 +89,7 @@ export default function AddProductScreen() {
     setSizesList(optionValues(p.sizes ?? []));
     setCategoryIds((p.categories ?? []).map((c) => c.id));
     setPhotos(p.photos && p.photos.length > 0 ? p.photos : p.imageUrl ? [p.imageUrl] : []);
+    setAgeRestricted(p.ageRestricted === true);
   }, [editingProduct]);
 
   useEffect(() => {
@@ -197,6 +199,7 @@ export default function AddProductScreen() {
             sizes: optionValues(sizesList, sizeInput),
             categoryIds,
             photos: resolvedPhotos,
+            ageRestricted,
           },
         },
         {
@@ -230,6 +233,7 @@ export default function AddProductScreen() {
           categoryIds,
           photos: resolvedPhotos,
           stockStatus: "in_stock",
+          ageRestricted,
         },
       },
       {
@@ -439,6 +443,27 @@ export default function AddProductScreen() {
       />
       <Input label={t("addProduct.quantity")} placeholder={t("addProduct.quantityPlaceholder")} value={quantityStr} onChangeText={setQuantityStr} keyboardType="number-pad" />
 
+      <View style={[styles.ageRestriction, { backgroundColor: colors.card, borderColor: colors.border }]}>
+        <View style={styles.ageRestrictionCopy}>
+          <Text style={{ color: colors.foreground, fontFamily: "PlusJakartaSans_700Bold" }}>
+            {t("addProduct.ageRestrictionTitle")}
+          </Text>
+          <Text style={{ color: colors.mutedForeground, fontSize: 12, lineHeight: 17 }}>
+            {t("addProduct.ageRestrictionHelp")}
+          </Text>
+        </View>
+        <Switch
+          accessibilityRole="switch"
+          accessibilityLabel={t("addProduct.ageRestrictionTitle")}
+          value={ageRestricted}
+          onValueChange={setAgeRestricted}
+          disabled={isSaving}
+          testID="product-age-restricted"
+          trackColor={{ false: colors.border, true: colors.primary }}
+          thumbColor={Platform.OS === "android" ? colors.card : undefined}
+        />
+      </View>
+
       {renderChipInput(t("addProduct.tags"), t("addProduct.tagsPlaceholder"), tagInput, setTagInput, tags, setTags)}
       {renderChipInput(t("addProduct.colors"), t("addProduct.colorsPlaceholder"), colorInput, setColorInput, colorsList, setColorsList)}
       {renderChipInput(t("addProduct.sizes"), t("addProduct.sizesPlaceholder"), sizeInput, setSizeInput, sizesList, setSizesList)}
@@ -460,6 +485,17 @@ export default function AddProductScreen() {
 }
 
 const styles = StyleSheet.create({
+  ageRestriction: {
+    borderWidth: 1,
+    borderRadius: 14,
+    padding: 14,
+    marginTop: 4,
+    marginBottom: 16,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+  },
+  ageRestrictionCopy: { flex: 1, gap: 4 },
   container: { flex: 1 },
   stateBox: { alignItems: "center", justifyContent: "center", padding: 24 },
   chooseContent: { padding: 24, flex: 1, justifyContent: "center" },

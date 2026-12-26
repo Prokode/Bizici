@@ -31,6 +31,19 @@ const ConsentSchema = new Schema(
   { _id: false },
 );
 
+export const AGE_VERIFICATION_RESULTS = ["adult", "underage"] as const;
+export type AgeVerificationResult = (typeof AGE_VERIFICATION_RESULTS)[number];
+
+const AgeVerificationSchema = new Schema(
+  {
+    result: { type: String, enum: AGE_VERIFICATION_RESULTS, required: true },
+    checkedAt: { type: Date, required: true },
+    method: { type: String, enum: ["self_attestation"], required: true },
+    ruleVersion: { type: String, required: true },
+  },
+  { _id: false },
+);
+
 const UserSchema = new Schema(
   {
     clerkUserId: { type: String, required: true, unique: true, index: true },
@@ -47,6 +60,8 @@ const UserSchema = new Schema(
      * (those should be re-prompted next time they upgrade the legal version).
      */
     consent: { type: ConsentSchema, default: null },
+    // Stores only the outcome and audit metadata; never store the date of birth.
+    ageVerification: { type: AgeVerificationSchema, default: null },
     country: {
             type: Schema.ObjectId,
             ref: 'Country',

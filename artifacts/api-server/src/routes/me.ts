@@ -12,6 +12,16 @@ router.post("/me/push-tokens", requireAuth, meController.registerPushToken);
 router.delete("/me/push-tokens", requireAuth, meController.unregisterPushToken);
 
 router.post("/me/consent", requireAuth, meController.recordConsent);
+router.get(
+  "/me/age-verification",
+  requireAuth,
+  meController.getAgeVerification,
+);
+router.post(
+  "/me/age-verification",
+  requireAuth,
+  meController.recordAgeVerification,
+);
 
 router.get("/me/basket", requireAuth, meController.getBasket);
 router.post("/me/basket/items", requireAuth, meController.addBasketItem);

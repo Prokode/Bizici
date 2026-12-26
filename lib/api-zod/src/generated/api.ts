@@ -189,10 +189,14 @@ export const CompleteProductPhotoUploadResponse = zod.object({
 
 
 /**
- * @summary Public product image, no sign-in required
+ * @summary Public product image; adult-restricted photos require a short-lived age authorization
  */
 export const GetPublicProductPhotoParams = zod.object({
   "photoId": zod.coerce.string()
+})
+
+export const GetPublicProductPhotoQueryParams = zod.object({
+  "ageAccess": zod.coerce.string().optional().describe('Server-issued short-lived access for an age-restricted product image.')
 })
 
 
@@ -446,6 +450,105 @@ export const SearchPublicProductPhotosResponse = zod.object({
 }))),
   "count": zod.number(),
   "nextCursor": zod.string().nullable()
+})
+
+
+export const GetMyAgeVerificationResponse = zod.object({
+  "result": zod.union([zod.literal('adult'),zod.literal('underage'),zod.literal(null)]).nullable(),
+  "checkedAt": zod.coerce.date().nullable(),
+  "method": zod.union([zod.literal('self_attestation'),zod.literal(null)]).nullable(),
+  "ruleVersion": zod.string().nullable()
+})
+
+
+export const RecordMyAgeVerificationBody = zod.object({
+  "birthDate": zod.coerce.date(),
+  "confirmed": zod.boolean()
+})
+
+export const RecordMyAgeVerificationResponse = zod.object({
+  "result": zod.union([zod.literal('adult'),zod.literal('underage'),zod.literal(null)]).nullable(),
+  "checkedAt": zod.coerce.date().nullable(),
+  "method": zod.union([zod.literal('self_attestation'),zod.literal(null)]).nullable(),
+  "ruleVersion": zod.string().nullable()
+})
+
+
+export const createCatalogReportBodyTargetIdMin = 24;
+export const createCatalogReportBodyTargetIdMax = 24;
+
+export const createCatalogReportBodyMessageMax = 1000;
+
+
+
+export const CreateCatalogReportBody = zod.object({
+  "targetType": zod.enum(['product', 'shop']),
+  "targetId": zod.string().min(createCatalogReportBodyTargetIdMin).max(createCatalogReportBodyTargetIdMax),
+  "reason": zod.enum(['misleading', 'inappropriate', 'age_check_needed']),
+  "message": zod.string().max(createCatalogReportBodyMessageMax).optional()
+})
+
+
+export const listAdminCatalogReportsQueryPageDefault = 1;
+
+export const listAdminCatalogReportsQueryPageSizeDefault = 25;
+export const listAdminCatalogReportsQueryPageSizeMax = 100;
+
+
+
+export const ListAdminCatalogReportsQueryParams = zod.object({
+  "status": zod.enum(['new', 'reviewing', 'resolved', 'dismissed']).optional(),
+  "targetType": zod.enum(['product', 'shop']).optional(),
+  "page": zod.coerce.number().min(1).default(listAdminCatalogReportsQueryPageDefault),
+  "pageSize": zod.coerce.number().min(1).max(listAdminCatalogReportsQueryPageSizeMax).default(listAdminCatalogReportsQueryPageSizeDefault)
+})
+
+export const ListAdminCatalogReportsResponse = zod.object({
+  "items": zod.array(zod.object({
+  "id": zod.string(),
+  "reporterId": zod.string(),
+  "reporterName": zod.string().nullable(),
+  "targetType": zod.enum(['product', 'shop']),
+  "targetId": zod.string(),
+  "targetName": zod.string(),
+  "shopName": zod.string().nullable(),
+  "reason": zod.enum(['misleading', 'inappropriate', 'age_check_needed']),
+  "message": zod.string().nullable(),
+  "status": zod.enum(['new', 'reviewing', 'resolved', 'dismissed']),
+  "notificationStatus": zod.enum(['not_configured', 'sent', 'failed']),
+  "notificationSentAt": zod.coerce.date().nullable(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+})),
+  "page": zod.number(),
+  "pageSize": zod.number(),
+  "total": zod.number()
+})
+
+
+export const UpdateAdminCatalogReportParams = zod.object({
+  "reportId": zod.coerce.string()
+})
+
+export const UpdateAdminCatalogReportBody = zod.object({
+  "status": zod.enum(['reviewing', 'resolved', 'dismissed'])
+})
+
+export const UpdateAdminCatalogReportResponse = zod.object({
+  "id": zod.string(),
+  "reporterId": zod.string(),
+  "reporterName": zod.string().nullable(),
+  "targetType": zod.enum(['product', 'shop']),
+  "targetId": zod.string(),
+  "targetName": zod.string(),
+  "shopName": zod.string().nullable(),
+  "reason": zod.enum(['misleading', 'inappropriate', 'age_check_needed']),
+  "message": zod.string().nullable(),
+  "status": zod.enum(['new', 'reviewing', 'resolved', 'dismissed']),
+  "notificationStatus": zod.enum(['not_configured', 'sent', 'failed']),
+  "notificationSentAt": zod.coerce.date().nullable(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
 })
 
 
@@ -1286,7 +1389,7 @@ export const listProductsResponseVariationsItemDimensionOneLengthMin = 0;
 
 export const listProductsResponseVariationsItemDimensionOneWidthMin = 0;
 
-
+export const listProductsResponseAgeRestrictedDefault = false;
 
 export const ListProductsResponseItem = zod.object({
   "id": zod.string(),
@@ -1332,6 +1435,7 @@ export const ListProductsResponseItem = zod.object({
   "reviews": zod.number(),
   "totalSell": zod.number(),
   "applyDiscount": zod.boolean(),
+  "ageRestricted": zod.boolean().default(listProductsResponseAgeRestrictedDefault),
   "tags": zod.array(zod.string()),
   "stockStatus": zod.enum(['in_stock', 'out_of_stock']),
   "imageUrl": zod.string().nullish(),
@@ -1367,7 +1471,7 @@ export const createProductBodyVariationsItemDimensionOneLengthMin = 0;
 
 export const createProductBodyVariationsItemDimensionOneWidthMin = 0;
 
-
+export const createProductBodyAgeRestrictedDefault = false;
 
 export const CreateProductBody = zod.object({
   "name": zod.string().min(1),
@@ -1402,7 +1506,8 @@ export const CreateProductBody = zod.object({
   "imageUrl": zod.string().nullish(),
   "category": zod.string().nullish(),
   "stockStatus": zod.enum(['in_stock', 'out_of_stock']).optional(),
-  "applyDiscount": zod.boolean().optional()
+  "applyDiscount": zod.boolean().optional(),
+  "ageRestricted": zod.boolean().default(createProductBodyAgeRestrictedDefault)
 })
 
 export const createProductResponseDimensionOneHeightMin = 0;
@@ -1421,7 +1526,7 @@ export const createProductResponseVariationsItemDimensionOneLengthMin = 0;
 
 export const createProductResponseVariationsItemDimensionOneWidthMin = 0;
 
-
+export const createProductResponseAgeRestrictedDefault = false;
 
 export const CreateProductResponse = zod.object({
   "id": zod.string(),
@@ -1467,6 +1572,7 @@ export const CreateProductResponse = zod.object({
   "reviews": zod.number(),
   "totalSell": zod.number(),
   "applyDiscount": zod.boolean(),
+  "ageRestricted": zod.boolean().default(createProductResponseAgeRestrictedDefault),
   "tags": zod.array(zod.string()),
   "stockStatus": zod.enum(['in_stock', 'out_of_stock']),
   "imageUrl": zod.string().nullish(),
@@ -1535,7 +1641,8 @@ export const UpdateProductBody = zod.object({
   "tags": zod.array(zod.string()).optional(),
   "imageUrl": zod.string().nullish(),
   "stockStatus": zod.enum(['in_stock', 'out_of_stock']).optional(),
-  "applyDiscount": zod.boolean().optional()
+  "applyDiscount": zod.boolean().optional(),
+  "ageRestricted": zod.boolean().optional()
 })
 
 export const updateProductResponseDimensionOneHeightMin = 0;
@@ -1554,7 +1661,7 @@ export const updateProductResponseVariationsItemDimensionOneLengthMin = 0;
 
 export const updateProductResponseVariationsItemDimensionOneWidthMin = 0;
 
-
+export const updateProductResponseAgeRestrictedDefault = false;
 
 export const UpdateProductResponse = zod.object({
   "id": zod.string(),
@@ -1600,6 +1707,7 @@ export const UpdateProductResponse = zod.object({
   "reviews": zod.number(),
   "totalSell": zod.number(),
   "applyDiscount": zod.boolean(),
+  "ageRestricted": zod.boolean().default(updateProductResponseAgeRestrictedDefault),
   "tags": zod.array(zod.string()),
   "stockStatus": zod.enum(['in_stock', 'out_of_stock']),
   "imageUrl": zod.string().nullish(),

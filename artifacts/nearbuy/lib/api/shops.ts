@@ -67,6 +67,8 @@ export type PublicProduct = {
   quantity: number;
   photos: string[];
   stockStatus: "in_stock" | "out_of_stock";
+  ageRestricted?: boolean;
+  ageRedacted?: boolean;
   colors?: string[];
   sizes?: string[];
   categories?: { id: string; name: string }[];
@@ -106,10 +108,12 @@ export async function fetchNearbyShops(params: {
 
 export async function fetchShopDetail(
   shopId: string,
-  opts?: { signal?: AbortSignal },
+  opts?: { signal?: AbortSignal; getToken?: () => Promise<string | null> },
 ): Promise<PublicShopDetail> {
+  const token = await opts?.getToken?.();
   const res = await fetch(`${getApiBase()}/public/shops/${shopId}`, {
     signal: opts?.signal,
+    headers: token ? { Authorization: `Bearer ${token}` } : undefined,
   });
   if (!res.ok) {
     throw new Error(`fetchShopDetail failed: ${res.status}`);

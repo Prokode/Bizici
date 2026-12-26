@@ -6,6 +6,11 @@
  * OpenAPI spec version: 0.2.0
  */
 
+export * from './adminCatalogReportPage';
+export * from './ageVerificationInput';
+export * from './ageVerificationStatus';
+export * from './ageVerificationStatusMethod';
+export * from './ageVerificationStatusResult';
 export * from './analyzePhotoInput';
 export * from './appNotification';
 export * from './appNotificationAction';
@@ -20,6 +25,16 @@ export * from './catalogLikeInput';
 export * from './catalogLikeList';
 export * from './catalogLikeState';
 export * from './catalogLikeStateKind';
+export * from './catalogReport';
+export * from './catalogReportInput';
+export * from './catalogReportInputReason';
+export * from './catalogReportInputTargetType';
+export * from './catalogReportNotificationStatus';
+export * from './catalogReportReason';
+export * from './catalogReportStatus';
+export * from './catalogReportStatusInput';
+export * from './catalogReportStatusInputStatus';
+export * from './catalogReportTargetType';
 export * from './category';
 export * from './categoryKind';
 export * from './chatConversation';
@@ -51,6 +66,7 @@ export * from './favoriteShopKind';
 export * from './favoriteState';
 export * from './getConversation200';
 export * from './getMyNotificationsParams';
+export * from './getPublicProductPhotoParams';
 export * from './healthStatus';
 export * from './interestInput';
 export * from './interestPreferences';
@@ -59,6 +75,9 @@ export * from './kycDocumentType';
 export * from './kycStatus';
 export * from './kycStatusResponse';
 export * from './kycSubmitBody';
+export * from './listAdminCatalogReportsParams';
+export * from './listAdminCatalogReportsStatus';
+export * from './listAdminCatalogReportsTargetType';
 export * from './listCategoriesKind';
 export * from './listCategoriesParams';
 export * from './listCitiesParams';

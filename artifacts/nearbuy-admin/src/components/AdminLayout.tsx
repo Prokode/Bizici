@@ -14,6 +14,7 @@ import {
   Megaphone,
   Sparkles,
   Star,
+  Flag,
   ShieldCheck,
   LogOut,
 } from "lucide-react";
@@ -41,6 +42,7 @@ const NAV: NavItem[] = [
   { href: "/broadcasts", labelKey: "nav.broadcasts", icon: Megaphone },
   { href: "/karma", labelKey: "nav.karma", icon: Sparkles },
   { href: "/reviews", labelKey: "nav.reviews", icon: Star },
+  { href: "/reports", labelKey: "nav.reports", icon: Flag },
   { href: "/validations", labelKey: "nav.validations", icon: ShieldCheck },
   { href: "/admins", labelKey: "nav.admins", icon: Shield, superOnly: true },
 ];

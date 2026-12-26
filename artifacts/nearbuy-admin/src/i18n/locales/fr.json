@@ -10,6 +10,7 @@
     "broadcasts": "Demandes",
     "karma": "Karma",
     "reviews": "Avis",
+    "reports": "Signalements",
     "validations": "Validations KYC",
     "admins": "Administrateurs",
     "signOut": "Se déconnecter"
@@ -237,6 +238,57 @@
     "confirmDelete": "Supprimer l'avis de {{who}} ?",
     "anonymousCustomer": "ce client",
     "valueOfFive": "{{value}}/5"
+  },
+  "reports": {
+    "title": "Signalements clients",
+    "description": "Examinez les signalements de produits et de boutiques, et consignez chaque décision.",
+    "workflowTitle": "Un suivi clair des décisions",
+    "workflowDescription": "Lisez le signalement, examinez son contexte, puis mettez à jour son statut pour que l’équipe sache quelle suite est donnée.",
+    "permissionNote": "Les modérateurs peuvent examiner. Les admins peuvent modifier le statut.",
+    "filters": "Filtres des signalements",
+    "status": "Statut",
+    "target": "Élément signalé",
+    "totalReports": "{{count}} signalements",
+    "loading": "Chargement des signalements",
+    "loadError": "Impossible de charger les signalements",
+    "retry": "Réessayer",
+    "emptyTitle": "Aucun signalement à examiner",
+    "emptyDescription": "Aucun signalement ne correspond à ces filtres. Essayez un autre statut ou type d’élément.",
+    "reason": "Motif",
+    "reporter": "Signalé par",
+    "anonymous": "Client",
+    "message": "Message du client",
+    "notification": "Notification",
+    "updated": "Statut du signalement mis à jour",
+    "updateFailed": "Impossible de modifier le statut",
+    "unknownError": "Une erreur inattendue est survenue.",
+    "statuses": {
+      "all": "Tous les statuts",
+      "new": "Nouveau",
+      "reviewing": "En cours d’examen",
+      "resolved": "Traité",
+      "dismissed": "Rejeté"
+    },
+    "targets": {
+      "all": "Tous les types",
+      "product": "Produit",
+      "shop": "Boutique"
+    },
+    "reasons": {
+      "misleading": "Informations trompeuses",
+      "inappropriate": "Contenu inapproprié",
+      "age_check_needed": "Vérification de l’âge nécessaire"
+    },
+    "notifications": {
+      "not_configured": "Non configurée",
+      "sent": "Envoyée",
+      "failed": "Échec"
+    },
+    "actions": {
+      "review": "Examiner",
+      "resolve": "Traiter",
+      "dismiss": "Rejeter"
+    }
   },
   "admins": {
     "title": "Administrateurs",

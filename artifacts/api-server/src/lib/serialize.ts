@@ -6,6 +6,7 @@ import type {
   ShopInvitationDoc,
   BroadcastRequestDoc,
 } from "@workspace/db";
+import { signAgeRestrictedPhotoUrl } from "./age-verification";
 
 // `viewerIsOwner` controls age visibility on the embedded provider profile.
 // Owners always see the raw value. For everyone else, the age field is
@@ -336,7 +337,10 @@ export function serializeDiscount(d: any) {
   };
 }
 
-export function serializeProduct(p: any) {
+export function serializeProduct(
+  p: any,
+  opts: { signRestrictedPhotos?: boolean } = {},
+) {
   const cats = Array.isArray(p.categories)
     ? p.categories.map((c: any) =>
         c && typeof c === "object" && c._id
@@ -344,6 +348,15 @@ export function serializeProduct(p: any) {
           : { id: String(c), name: "", slug: "", parent: null, icon: null },
       )
     : [];
+  const photos = Array.isArray(p.photos) ? p.photos : [];
+  const publicPhotos =
+    p.ageRestricted === true && opts.signRestrictedPhotos
+      ? photos.flatMap((photo: unknown) => {
+          if (typeof photo !== "string") return [];
+          const signed = signAgeRestrictedPhotoUrl(photo);
+          return signed ? [signed] : [];
+        })
+      : photos;
   return {
     createdAt: (p.createdAt instanceof Date ? p.createdAt : new Date(p.createdAt ?? p._id?.getTimestamp?.() ?? 0)).toISOString(),
     id: String(p._id),
@@ -356,7 +369,7 @@ export function serializeProduct(p: any) {
     price: typeof p.price === "number" ? p.price : 0,
     quantity: typeof p.quantity === "number" ? p.quantity : 0,
     colors: Array.isArray(p.colors) ? p.colors : [],
-    photos: Array.isArray(p.photos) ? p.photos : [],
+    photos: publicPhotos,
     sizes: Array.isArray(p.sizes) ? p.sizes : [],
     categories: cats,
     weight: p.weight ?? null,
@@ -368,7 +381,14 @@ export function serializeProduct(p: any) {
           price: v.price,
           quantity: v.quantity,
           colors: v.colors ?? [],
-          photos: v.photos ?? [],
+          photos:
+            p.ageRestricted === true && opts.signRestrictedPhotos
+              ? (v.photos ?? []).flatMap((photo: unknown) => {
+                  if (typeof photo !== "string") return [];
+                  const signed = signAgeRestrictedPhotoUrl(photo);
+                  return signed ? [signed] : [];
+                })
+              : (v.photos ?? []),
           dimension: v.dimension ?? null,
         }))
       : [],
@@ -376,6 +396,7 @@ export function serializeProduct(p: any) {
     reviews: typeof p.reviews === "number" ? p.reviews : 0,
     totalSell: typeof p.totalSell === "number" ? p.totalSell : 0,
     applyDiscount: !!p.applyDiscount,
+    ageRestricted: p.ageRestricted === true,
     tags: Array.isArray(p.tags) ? p.tags : [],
     stockStatus: (p.stockStatus ?? "in_stock") as "in_stock" | "out_of_stock",
     imageUrl: Array.isArray(p.photos) && p.photos.length > 0 ? p.photos[0] : null,
@@ -384,6 +405,38 @@ export function serializeProduct(p: any) {
       ? p.lastVerifiedAt
       : new Date(p.lastVerifiedAt ?? Date.now())
     ).toISOString(),
+  };
+}
+
+export function serializeRedactedProduct(p: any) {
+  const product = serializeProduct(p);
+  return {
+    ...product,
+    sellerId: "",
+    name: "",
+    slug: null,
+    brand: null,
+    description: null,
+    price: 0,
+    quantity: 0,
+    colors: [],
+    photos: [],
+    sizes: [],
+    categories: [],
+    weight: null,
+    dimension: null,
+    variations: [],
+    rating: null,
+    reviews: 0,
+    totalSell: 0,
+    applyDiscount: false,
+    ageRestricted: true,
+    ageRedacted: true,
+    tags: [],
+    stockStatus: "out_of_stock" as const,
+    imageUrl: null,
+    category: null,
+    lastVerifiedAt: "",
   };
 }
 

@@ -4,6 +4,8 @@ export {
   type UserDoc,
   CONSENT_SOURCES,
   type ConsentSource,
+  AGE_VERIFICATION_RESULTS,
+  type AgeVerificationResult,
 } from "./User";
 export {
   Shop,
@@ -78,6 +80,18 @@ export {
 } from "./PushToken";
 export { Basket, type BasketDoc, type BasketItemDoc } from "./Basket";
 export { CatalogLike, type CatalogLikeDoc } from "./CatalogLike";
+export {
+  CatalogReport,
+  type CatalogReportDoc,
+  CATALOG_REPORT_TARGET_TYPES,
+  type CatalogReportTargetType,
+  CATALOG_REPORT_REASONS,
+  type CatalogReportReason,
+  CATALOG_REPORT_STATUSES,
+  type CatalogReportStatus,
+  CATALOG_REPORT_NOTIFICATION_STATUSES,
+  type CatalogReportNotificationStatus,
+} from "./CatalogReport";
 export {
   AccountDeletionRequest,
   type AccountDeletionRequestDoc,

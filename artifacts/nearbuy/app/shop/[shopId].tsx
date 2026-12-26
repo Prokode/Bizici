@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import { useCurrency } from "@/contexts/CurrencyContext";
 import { CurrencyConversionNote, CurrencyPreference } from "@/components/CurrencyPreference";
 import { ActivityIndicator, Alert, Linking, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
@@ -6,7 +6,10 @@ import { Feather } from "@expo/vector-icons";
 import { Stack, router, useLocalSearchParams } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useQuery } from "@tanstack/react-query";
+import { useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
+import { useAuth } from "@clerk/expo";
+import { getGetMyAgeVerificationQueryKey, type AgeVerificationStatus, useGetMyAgeVerification } from "@workspace/api-client-react";
 import { useColors } from "@/hooks/useColors";
 import { Button } from "@/components/ui/Button";
 import { fetchShopDetail } from "@/lib/api/shops";
@@ -18,8 +21,17 @@ import { ZoomablePhoto } from "@/components/ZoomablePhoto";
 import { ShopProductFilters, useShopProductFilters } from "@/components/ShopProductFilters";
 import { ShopCatalog } from "@/components/ShopCatalog";
 import { FavoriteShopButton } from "@/components/FavoriteShopButton";
+import { AgeVerificationModal } from "@/components/AgeVerificationModal";
+import { CatalogReportModal } from "@/components/CatalogReportModal";
+import type { CatalogProduct } from "@/components/ShopCatalog";
 
 type SocialNetwork = "instagram" | "tiktok" | "facebook";
+type ReportTarget = {
+  targetType: "product" | "shop";
+  targetId: string;
+  targetName: string;
+  shopName?: string | null;
+};
 
 const SOCIAL_LINK_HOSTS: Record<SocialNetwork, ReadonlySet<string>> = {
   instagram: new Set(["instagram.com", "www.instagram.com"]),
@@ -53,9 +65,25 @@ export default function ShopDetails() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
   const { t } = useTranslation();
+  const queryClient = useQueryClient();
+  const { isLoaded, isSignedIn, userId, getToken } = useAuth();
+  const [ageModalOpen, setAgeModalOpen] = useState(false);
+  const [reportTarget, setReportTarget] = useState<ReportTarget | null>(null);
+  const ageQueryKey = [...getGetMyAgeVerificationQueryKey(), userId ?? "signed-out"];
+  const shopQueryKey = ["public-shop", shopId, userId ?? "anonymous"];
+  const ageVerification = useGetMyAgeVerification({
+    query: {
+      enabled: !!isLoaded && !!isSignedIn && !!userId,
+      queryKey: ageQueryKey,
+      staleTime: 30_000,
+    },
+  });
   const detail = useQuery({
-    queryKey: ["public-shop", shopId],
-    queryFn: ({ signal }) => fetchShopDetail(shopId, { signal }),
+    queryKey: shopQueryKey,
+    queryFn: ({ signal }) => fetchShopDetail(shopId, {
+      signal,
+      getToken: async () => isSignedIn ? getToken() : null,
+    }),
     enabled: !!shopId,
   });
   const shop = detail.data?.shop;
@@ -96,6 +124,49 @@ export default function ShopDetails() {
     void Linking.openURL(url).catch(() =>
       Alert.alert(t("shopSocial.openError")),
     );
+  };
+
+  const openAgeRestrictedProduct = () => {
+    if (!isLoaded) return;
+    if (!isSignedIn) {
+      router.push({
+        pathname: "/(auth)/sign-in",
+        params: { next: `/shop/${shopId}` },
+      } as never);
+      return;
+    }
+    if (ageVerification.data?.result === "underage") {
+      Alert.alert(t("ageGate.title"), t("ageGate.underage"));
+      return;
+    }
+    if (ageVerification.data?.result === "adult") {
+      void queryClient.invalidateQueries({ queryKey: shopQueryKey });
+      return;
+    }
+    setAgeModalOpen(true);
+  };
+
+  const openReport = (target: ReportTarget) => {
+    if (!isLoaded) return;
+    if (!isSignedIn) {
+      router.push({
+        pathname: "/(auth)/sign-in",
+        params: { next: `/shop/${shopId}` },
+      } as never);
+      return;
+    }
+    setReportTarget(target);
+  };
+
+  const handleAgeVerification = (result: AgeVerificationStatus) => {
+    queryClient.setQueryData(ageQueryKey, result);
+    setAgeModalOpen(false);
+    if (result.result === "adult") {
+      Alert.alert(t("ageGate.title"), t("ageGate.approved"));
+      void queryClient.invalidateQueries({ queryKey: shopQueryKey });
+    } else {
+      Alert.alert(t("ageGate.title"), t("ageGate.underage"));
+    }
   };
 
   return (
@@ -173,6 +244,25 @@ export default function ShopDetails() {
                   <Button title={t("shop.chatShort")} accessibilityLabel={t("shop.chat")} variant="secondary" size="sm" numberOfLines={1} fullWidth icon={<Feather name="message-circle" size={16} color={colors.secondaryForeground} />} onPress={() => router.push(chatShopHref(shop.id) as never)} />
                 </View>
               </View>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={t("reports.reportShop")}
+                testID="shop-report"
+                onPress={() => openReport({
+                  targetType: "shop",
+                  targetId: shop.id,
+                  targetName: shop.name,
+                })}
+                style={({ pressed }) => [
+                  styles.reportShop,
+                  { backgroundColor: colors.secondary, opacity: pressed ? 0.78 : 1 },
+                ]}
+              >
+                <Feather name="flag" size={15} color={colors.secondaryForeground} />
+                <Text style={{ color: colors.secondaryForeground, fontSize: 13, fontWeight: "700" }}>
+                  {t("reports.reportShop")}
+                </Text>
+              </Pressable>
               {socialLinks.length > 0 && (
                 <View style={styles.socialSection}>
                   <Text style={[styles.socialCaption, { color: colors.primaryForeground }]}>{t("shopSocial.follow")}</Text>
@@ -215,6 +305,13 @@ export default function ShopDetails() {
                 formatPrice={formatPrice}
                 onAskProduct={(item) => router.push(chatShopHref(shop.id, { kind: "product", id: item.id, name: item.name }) as never)}
                 onAskService={(item) => router.push(chatShopHref(shop.id, { kind: "service", id: item.id, name: item.title }) as never)}
+                onAccessAgeRestrictedProduct={(_item: CatalogProduct) => openAgeRestrictedProduct()}
+                onReportProduct={(item) => openReport({
+                  targetType: "product",
+                  targetId: item.id,
+                  targetName: item.ageRedacted ? t("ageGate.hiddenProduct") : item.name,
+                  shopName: shop.name,
+                })}
               />
               <CurrencyConversionNote />
               {hasServices && (
@@ -244,6 +341,19 @@ export default function ShopDetails() {
           </View>
         )}
       </ScrollView>
+      {ageModalOpen ? (
+        <AgeVerificationModal
+          onClose={() => setAgeModalOpen(false)}
+          onComplete={handleAgeVerification}
+        />
+      ) : null}
+      {reportTarget ? (
+        <CatalogReportModal
+          key={`${reportTarget.targetType}:${reportTarget.targetId}`}
+          target={reportTarget}
+          onClose={() => setReportTarget(null)}
+        />
+      ) : null}
     </View>
   );
 }
@@ -267,6 +377,7 @@ const styles = StyleSheet.create({
   infoText: { fontSize: 14, flex: 1, lineHeight: 20 },
   heroSubtext: { fontSize: 13, lineHeight: 18, opacity: 0.92 },
   actions: { flexDirection: "row", gap: 8, marginTop: 1 },
+  reportShop: { minHeight: 44, alignSelf: "flex-start", flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 13, borderRadius: 999 },
   socialSection: { gap: 8 },
   socialCaption: { fontSize: 13, fontWeight: "700" },
   socialLinks: { flexDirection: "row", flexWrap: "wrap", gap: 8 },

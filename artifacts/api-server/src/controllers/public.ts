@@ -13,8 +13,10 @@ import {
 import {
   serializeShop,
   serializeProduct,
+  serializeRedactedProduct,
   serializeReview,
 } from "../lib/serialize";
+import { getAgeVerificationForRequest } from "../lib/age-verification";
 import {
   parseVisualSearchImage,
   rankVisualCandidates,
@@ -159,6 +161,7 @@ export const publicController = {
       shop: { $in: shopIds },
       deletedAt: null,
       quantity: { $gt: 0 },
+      ageRestricted: { $ne: true },
     })
       .select("name shop photos price")
       .lean();
@@ -257,6 +260,7 @@ export const publicController = {
       ...(priceClauses ? { $and: [{ $or: priceClauses.length ? priceClauses : [{ _id: null }] }] } : {}),
       deletedAt: null,
       quantity: { $gt: 0 },
+      ageRestricted: { $ne: true },
       ...(cursor ? { _id: { $lt: new Types.ObjectId(cursor) } } : {}),
     };
     let products = await Product.find({
@@ -349,6 +353,7 @@ export const publicController = {
       deletedAt: null,
       quantity: { $gt: 0 },
       photos: { $exists: true, $ne: [] },
+      ageRestricted: { $ne: true },
       ...(cursor ? { _id: { $lt: new Types.ObjectId(cursor) } } : {}),
     })
       .select("_id shop name brand description price photos")
@@ -413,6 +418,7 @@ export const publicController = {
   },
 
   getShop: async (req: Request, res: Response) => {
+    res.set("Cache-Control", "private, no-store");
     const shop = await Shop.findById(req.params.shopId).lean();
     if (!shop) {
       res.status(404).json({ error: "Shop not found" });
@@ -431,10 +437,19 @@ export const publicController = {
       .populate("categories")
       .sort({ updatedAt: -1 })
       .lean();
+    const ageVerification = await getAgeVerificationForRequest(req);
+    const isAdultVerified = ageVerification?.result === "adult";
 
     res.json({
       shop: serializeShop(shop),
-      products: products.map(serializeProduct),
+      products: products.map((product) => {
+        if (product.ageRestricted === true && !isAdultVerified) {
+          return serializeRedactedProduct(product);
+        }
+        return serializeProduct(product, {
+          signRestrictedPhotos: product.ageRestricted === true,
+        });
+      }),
     });
   },
 

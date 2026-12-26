@@ -225,6 +225,8 @@
     "pricePlaceholder": "0.00",
     "quantity": "Quantity (optional)",
     "quantityPlaceholder": "1",
+    "ageRestrictionTitle": "Reserved for adults 18+",
+    "ageRestrictionHelp": "Customers must sign in and confirm they are 18 or older to view this product and its photos.",
     "tags": "Tags",
     "tagsPlaceholder": "e.g. organic, local (comma separated)",
     "colors": "Colors",

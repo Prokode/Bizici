@@ -28,4 +28,5 @@ export interface ProductUpdateInput {
   imageUrl?: string | null;
   stockStatus?: ProductUpdateInputStockStatus;
   applyDiscount?: boolean;
+  ageRestricted?: boolean;
 }

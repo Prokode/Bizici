@@ -75,6 +75,43 @@
     "openError": "Impossible d’ouvrir cette page.",
     "invalidLink": "Utilisez un lien HTTPS officiel pour chaque réseau."
   },
+  "ageGate": {
+    "title": "Produit réservé aux adultes",
+    "hiddenProduct": "Produit 18+",
+    "hiddenSummary": "Connectez-vous et confirmez votre âge pour voir ce produit.",
+    "access": "Voir le produit 18+",
+    "birthDate": "Date de naissance",
+    "birthDatePlaceholder": "JJ/MM/AAAA",
+    "confirm": "Je confirme avoir 18 ans ou plus",
+    "submit": "Vérifier l’âge",
+    "checking": "Vérification…",
+    "privacy": "Votre date de naissance est vérifiée de manière sécurisée et n’est pas enregistrée.",
+    "invalidDate": "Saisissez une date passée valide.",
+    "notConfirmed": "Confirmez votre majorité pour continuer.",
+    "underage": "Ce compte ne peut pas accéder aux produits 18+.",
+    "approved": "Âge confirmé. Le produit est maintenant disponible.",
+    "error": "Impossible de vérifier l’âge. Veuillez réessayer."
+  },
+  "reports": {
+    "reportShop": "Signaler la boutique",
+    "reportProduct": "Signaler le produit",
+    "title": "Signaler ce contenu",
+    "reasonLabel": "Pourquoi souhaitez-vous le signaler ?",
+    "reason": {
+      "misleading": "Faux ou trompeur",
+      "inappropriate": "Contenu inapproprié",
+      "ageCheckNeeded": "Un contrôle d’âge devrait être requis"
+    },
+    "message": "Précisions (facultatif)",
+    "messagePlaceholder": "Ajoutez des détails utiles à l’équipe de modération.",
+    "charCount": "{{count}} / 1000",
+    "submit": "Envoyer le signalement",
+    "sending": "Envoi…",
+    "sentTitle": "Signalement envoyé",
+    "sentBody": "Merci. L’équipe de modération va l’examiner.",
+    "duplicate": "Vous avez déjà signalé cet élément pour ce motif.",
+    "error": "Impossible d’envoyer le signalement. Veuillez réessayer."
+  },
   "nav": {
     "map": "Carte",
     "search": "Recherche",

@@ -13,6 +13,7 @@ import { filterCatalogCategory, sortCatalogMostLiked, sortCatalogNewest } from "
 export type CatalogProduct = {
   id: string; name: string; description?: string | null; brand?: string | null;
   price: number; photos: string[]; stockStatus?: "in_stock" | "out_of_stock";
+  ageRestricted?: boolean; ageRedacted?: boolean;
   categories?: { id: string; name: string }[]; createdAt?: string | null;
 };
 export type CatalogService = {
@@ -36,26 +37,32 @@ type Props = {
   formatPrice: (minor: number, currency?: ShopCurrency | null) => string;
   onAskProduct?: (item: CatalogProduct) => void;
   onAskService?: (item: CatalogService) => void;
+  onAccessAgeRestrictedProduct?: (item: CatalogProduct) => void;
+  onReportProduct?: (item: CatalogProduct) => void;
 };
 
 export function ShopCatalog({
   shopId, returnTo, currency, products = [], filteredProducts = products, services = [], productFiltersSlot, selectedCategoryId,
-  onSelectCategory, formatPrice, onAskProduct, onAskService,
+  onSelectCategory, formatPrice, onAskProduct, onAskService, onAccessAgeRestrictedProduct, onReportProduct,
 }: Props) {
   const colors = useColors();
   const { t } = useTranslation();
   const { width: windowWidth } = useWindowDimensions();
   const likes = useCatalogLikes(shopId, returnTo);
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
+  const browseableProducts = useMemo(
+    () => products.filter((item) => item.ageRedacted !== true),
+    [products],
+  );
   const categories = useMemo(() => {
     const map = new Map<string, string>();
-    [...products.flatMap((item) => item.categories ?? []), ...services.flatMap((item) => item.categories ?? [])]
+    [...browseableProducts.flatMap((item) => item.categories ?? []), ...services.flatMap((item) => item.categories ?? [])]
       .forEach((category) => map.set(category.id, category.name));
     return [...map].map(([id, name]) => ({ id, name })).sort((a, b) => a.name.localeCompare(b.name));
-  }, [products, services]);
-  const newestProducts = sortCatalogNewest(products).slice(0, 10);
+  }, [browseableProducts, services]);
+  const newestProducts = sortCatalogNewest(browseableProducts).slice(0, 10);
   const newestServices = sortCatalogNewest(services).slice(0, 10);
-  const likedProducts = sortCatalogMostLiked(products, (item) => likes.getLike("product", item.id)).slice(0, 10);
+  const likedProducts = sortCatalogMostLiked(browseableProducts, (item) => likes.getLike("product", item.id)).slice(0, 10);
   const likedServices = sortCatalogMostLiked(services, (item) => likes.getLike("service", item.id)).slice(0, 10);
   const visibleProducts = filterCatalogCategory(filteredProducts, selectedCategoryId);
   const visibleServices = filterCatalogCategory(services, selectedCategoryId);
@@ -78,7 +85,11 @@ export function ShopCatalog({
 
   function renderCard(item: CatalogProduct & CatalogService, kind: "product" | "service", compact: boolean) {
     const product = kind === "product";
-    const title = product ? item.name : item.title;
+    const catalogProduct = product ? item as CatalogProduct : null;
+    const redacted = catalogProduct?.ageRedacted === true;
+    const title = product
+      ? redacted ? t("ageGate.hiddenProduct") : item.name
+      : item.title;
     const itemKey = `${kind}:${item.id}`;
     const like = likes.getLike(kind, item.id);
     const offers = product ? [] : item.pricingOptions ?? [];
@@ -90,16 +101,25 @@ export function ShopCatalog({
             : formatPrice(item.price * 100, currency);
     const price = offers.length > 1 ? t("search.fromPrice", { price: amount }) : amount;
     const open = !!expanded[itemKey];
-    const ask = () => product ? onAskProduct?.(item) : onAskService?.(item);
+    const canAsk = product ? !!onAskProduct : !!onAskService;
+    const ask = () => product ? onAskProduct?.(item as CatalogProduct) : onAskService?.(item as CatalogService);
     return <View key={itemKey} style={[
       styles.card,
       { backgroundColor: colors.card, borderColor: colors.border },
       compact ? styles.railCard : styles.gridCard,
     ]}>
-      <View style={styles.photoWrap}>
-        <ProductGallery photos={item.photos ?? []} label={title} height={compact ? 138 : 132} />
-      </View>
-        <Pressable
+      {redacted ? (
+        <View style={[styles.restrictedPlaceholder, { backgroundColor: colors.muted }]}>
+          <Feather name="lock" size={25} color={colors.primary} />
+          <Text style={[styles.restrictedTitle, { color: colors.foreground }]}>{t("ageGate.hiddenProduct")}</Text>
+          <Text style={[styles.description, muted]}>{t("ageGate.hiddenSummary")}</Text>
+        </View>
+      ) : (
+        <View style={styles.photoWrap}>
+          <ProductGallery photos={item.photos ?? []} label={title} height={compact ? 138 : 132} />
+        </View>
+      )}
+      {!redacted && !(product && catalogProduct?.ageRestricted) && <Pressable
           accessibilityRole="button"
           accessibilityLabel={t(like.likedByMe ? "catalog.unlike" : "catalog.like", { name: title })}
           accessibilityState={{ checked: like.likedByMe, disabled: likes.isPending(kind, item.id) }}
@@ -111,10 +131,16 @@ export function ShopCatalog({
           <Ionicons name={like.likedByMe ? "heart" : "heart-outline"} size={18} color={like.likedByMe ? colors.primary : colors.foreground} />
           <Text style={[styles.likeCount, { color: colors.foreground }]}>{like.likeCount}</Text>
         </Pressable>
-      <Text numberOfLines={2} style={[styles.itemTitle, { color: colors.foreground }]}>{title}</Text>
-      {product && item.brand ? <Text numberOfLines={1} style={[styles.meta, muted]}>{item.brand}</Text> : null}
+      }
+      <View style={styles.titleLine}>
+        <Text numberOfLines={2} style={[styles.itemTitle, { color: colors.foreground }]}>{title}</Text>
+        {product && catalogProduct?.ageRestricted && !redacted ? (
+          <Text style={[styles.ageBadge, { color: colors.primary, borderColor: colors.border }]}>18+</Text>
+        ) : null}
+      </View>
+      {!redacted && product && item.brand ? <Text numberOfLines={1} style={[styles.meta, muted]}>{item.brand}</Text> : null}
       {!!item.categories?.length ? <Text numberOfLines={1} style={[styles.meta, muted]}>{item.categories.map((category) => category.name).join(" · ")}</Text> : null}
-      <Text numberOfLines={1} style={[styles.price, { color: colors.primary }]}>{price}</Text>
+      {!redacted && <Text numberOfLines={1} style={[styles.price, { color: colors.primary }]}>{price}</Text>}
       {offers.map((offer, index) => (
         <View key={index} style={styles.offer} testID={`catalog-offer-${item.id}-${index}`}>
           {offer.label ? <Text style={[styles.meta, { color: colors.foreground }]}>{offer.label}</Text> : null}
@@ -123,16 +149,24 @@ export function ShopCatalog({
           </Text>
         </View>
       ))}
-      {product && item.stockStatus ? <Text style={[styles.meta, muted]}>{t(item.stockStatus === "in_stock" ? "shopDetails.inStock" : "shopDetails.outOfStock")}</Text> : null}
+      {!redacted && product && item.stockStatus ? <Text style={[styles.meta, muted]}>{t(item.stockStatus === "in_stock" ? "shopDetails.inStock" : "shopDetails.outOfStock")}</Text> : null}
       {!product && item.effectiveServiceLocation ? <Text style={[styles.meta, muted]}>{t(`catalog.location.${item.effectiveServiceLocation}`)}</Text> : null}
-      {item.description ? <>
+      {!redacted && item.description ? <>
         <Text numberOfLines={open ? undefined : 2} style={[styles.description, muted]}>{item.description}</Text>
         {item.description.length > 72 ? <Pressable accessibilityRole="button" onPress={() => setExpanded((prev) => ({ ...prev, [itemKey]: !open }))} hitSlop={6}>
           <Text style={[styles.more, { color: colors.primary }]}>{t(open ? "catalog.less" : "catalog.more")}</Text>
         </Pressable> : null}
       </> : null}
       {!offers.length && item.durationMinutes != null ? <Text style={[styles.meta, muted]}>{t("shopDetails.duration", { minutes: item.durationMinutes })}</Text> : null}
-      {ask ? <Button
+      {redacted && catalogProduct && onAccessAgeRestrictedProduct ? (
+        <Button
+          title={t("ageGate.access")}
+          size="sm"
+          fullWidth
+          onPress={() => onAccessAgeRestrictedProduct(catalogProduct)}
+          testID={`catalog-age-access-${catalogProduct.id}`}
+        />
+      ) : canAsk && !redacted ? <Button
         title={t(product ? "askItem.askProduct" : "askItem.askService")}
         size="sm"
         fullWidth
@@ -143,6 +177,17 @@ export function ShopCatalog({
         testID={`catalog-ask-${kind}-${item.id}`}
         style={{ marginTop: 2, borderRadius: 14 }}
       /> : null}
+      {product && catalogProduct && onReportProduct ? (
+        <Button
+          title={t("reports.reportProduct")}
+          variant="outline"
+          size="sm"
+          fullWidth
+          onPress={() => onReportProduct(catalogProduct)}
+          testID={`catalog-report-product-${catalogProduct.id}`}
+          style={{ marginTop: 2 }}
+        />
+      ) : null}
     </View>;
   }
 
@@ -291,6 +336,10 @@ const styles = StyleSheet.create({
   featuredActionText: { fontSize: 12, fontWeight: "800" },
   rail: { gap: 10, paddingRight: 18 },
   card: { borderWidth: 1, borderRadius: 16, padding: 10, gap: 6, overflow: "hidden" },
+  restrictedPlaceholder: { height: 132, borderRadius: 11, alignItems: "center", justifyContent: "center", padding: 14, gap: 7 },
+  restrictedTitle: { fontSize: 14, fontWeight: "800", textAlign: "center" },
+  titleLine: { flexDirection: "row", alignItems: "flex-start", gap: 6 },
+  ageBadge: { borderWidth: 1, borderRadius: 8, paddingHorizontal: 6, paddingVertical: 2, fontSize: 10, fontWeight: "800" },
   railCard: { width: 214 },
   grid: { flexDirection: "row", flexWrap: "wrap", gap: 10 },
   gridCard: { width: "48%", flexGrow: 0, flexBasis: "48%" },

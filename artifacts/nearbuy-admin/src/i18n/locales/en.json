@@ -10,6 +10,7 @@
     "broadcasts": "Requests",
     "karma": "Karma",
     "reviews": "Reviews",
+    "reports": "Reports",
     "validations": "KYC validations",
     "admins": "Admins",
     "signOut": "Sign out"
@@ -237,6 +238,57 @@
     "confirmDelete": "Delete review from {{who}}?",
     "anonymousCustomer": "this customer",
     "valueOfFive": "{{value}}/5"
+  },
+  "reports": {
+    "title": "Customer reports",
+    "description": "Review reports about products and shops, and keep each decision accountable.",
+    "workflowTitle": "A clear review trail",
+    "workflowDescription": "Read the concern, review its context, then record a status so the team can see what happens next.",
+    "permissionNote": "Moderators can review. Admins can update status.",
+    "filters": "Report filters",
+    "status": "Status",
+    "target": "Reported item",
+    "totalReports": "{{count}} reports",
+    "loading": "Loading reports",
+    "loadError": "Reports could not be loaded",
+    "retry": "Try again",
+    "emptyTitle": "Nothing to review here",
+    "emptyDescription": "No reports match these filters. Try another status or item type.",
+    "reason": "Reason",
+    "reporter": "Reported by",
+    "anonymous": "Customer",
+    "message": "Customer message",
+    "notification": "Notification",
+    "updated": "Report status updated",
+    "updateFailed": "Status could not be updated",
+    "unknownError": "An unexpected error occurred.",
+    "statuses": {
+      "all": "All statuses",
+      "new": "New",
+      "reviewing": "In review",
+      "resolved": "Resolved",
+      "dismissed": "Dismissed"
+    },
+    "targets": {
+      "all": "All item types",
+      "product": "Product",
+      "shop": "Shop"
+    },
+    "reasons": {
+      "misleading": "Misleading information",
+      "inappropriate": "Inappropriate content",
+      "age_check_needed": "Age check needed"
+    },
+    "notifications": {
+      "not_configured": "Not configured",
+      "sent": "Sent",
+      "failed": "Failed"
+    },
+    "actions": {
+      "review": "Start review",
+      "resolve": "Resolve",
+      "dismiss": "Dismiss"
+    }
   },
   "admins": {
     "title": "Administrators",

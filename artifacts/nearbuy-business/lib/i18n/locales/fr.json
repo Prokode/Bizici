@@ -225,6 +225,8 @@
     "pricePlaceholder": "0,00",
     "quantity": "Quantité (facultatif)",
     "quantityPlaceholder": "1",
+    "ageRestrictionTitle": "Réservé aux adultes de 18 ans et plus",
+    "ageRestrictionHelp": "Les clients doivent se connecter et confirmer leur majorité pour voir ce produit et ses photos.",
     "tags": "Étiquettes",
     "tagsPlaceholder": "ex. bio, local (séparées par des virgules)",
     "colors": "Couleurs",

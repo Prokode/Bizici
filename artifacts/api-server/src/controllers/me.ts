@@ -16,6 +16,7 @@ import {
   type ConsentSource,
 } from "@workspace/db";
 import { serializeShop } from "../lib/serialize";
+import { AGE_RULE_VERSION, evaluateDeclaredAge } from "../lib/age-verification";
 
 const WELCOME_BONUS_POINTS = 10;
 const MAX_CONSENT_VERSION_LEN = 32;
@@ -66,6 +67,81 @@ function serializeBasket(
 }
 
 export const meController = {
+  getAgeVerification: async (req: Request, res: Response) => {
+    const user = await User.findById(req.userId).select("ageVerification").lean();
+    const record = user?.ageVerification;
+    res.json({
+      result: record?.result ?? null,
+      checkedAt: record?.checkedAt
+        ? new Date(record.checkedAt).toISOString()
+        : null,
+      method: record?.method ?? null,
+      ruleVersion: record?.ruleVersion ?? null,
+    });
+  },
+
+  recordAgeVerification: async (req: Request, res: Response) => {
+    const existingUser = await User.findById(req.userId)
+      .select("ageVerification")
+      .lean();
+    if (!existingUser) {
+      res.status(404).json({ error: "User not found" });
+      return;
+    }
+    if (existingUser.ageVerification) {
+      const record = existingUser.ageVerification;
+      res.json({
+        result: record.result,
+        checkedAt: new Date(record.checkedAt).toISOString(),
+        method: record.method,
+        ruleVersion: record.ruleVersion,
+      });
+      return;
+    }
+    if (req.body?.confirmed !== true) {
+      res.status(400).json({ error: "Explicit age confirmation is required" });
+      return;
+    }
+    const result = evaluateDeclaredAge(req.body?.birthDate);
+    if (!result) {
+      res.status(400).json({ error: "A valid birthDate in YYYY-MM-DD format is required" });
+      return;
+    }
+
+    const checkedAt = new Date();
+    // The first server decision wins under concurrent requests. The date of
+    // birth exists only in this request and is never copied to MongoDB.
+    const updated = await User.findOneAndUpdate(
+      { _id: req.userId, ageVerification: null },
+      {
+        $set: {
+          ageVerification: {
+            result,
+            checkedAt,
+            method: "self_attestation",
+            ruleVersion: AGE_RULE_VERSION,
+          },
+        },
+      },
+      { new: true, runValidators: true },
+    )
+      .select("ageVerification")
+      .lean();
+    const record = updated?.ageVerification
+      ?? (await User.findById(req.userId).select("ageVerification").lean())
+        ?.ageVerification;
+    if (!record) {
+      res.status(500).json({ error: "Age verification could not be saved" });
+      return;
+    }
+    res.json({
+      result: record.result,
+      checkedAt: new Date(record.checkedAt).toISOString(),
+      method: record.method,
+      ruleVersion: record.ruleVersion,
+    });
+  },
+
   getMe: async (req: Request, res: Response) => {
     const user = await User.findById(req.userId)
       .populate("country")
@@ -485,6 +561,7 @@ export const meController = {
           shop: { $in: shopIds },
           deletedAt: null,
           quantity: { $gt: 0 },
+          ageRestricted: { $ne: true },
           $or: orClauses,
         })
           .limit(50)

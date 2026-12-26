@@ -250,3 +250,27 @@ export type AdminReviewsResponse = {
   pageSize: number;
   total: number;
 };
+
+export type AdminCatalogReport = {
+  id: string;
+  reporterId: string;
+  reporterName: string | null;
+  targetType: "product" | "shop";
+  targetId: string;
+  targetName: string;
+  shopName: string | null;
+  reason: "misleading" | "inappropriate" | "age_check_needed";
+  message: string | null;
+  status: "new" | "reviewing" | "resolved" | "dismissed";
+  notificationStatus: "not_configured" | "sent" | "failed";
+  notificationSentAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type AdminCatalogReportPage = {
+  items: AdminCatalogReport[];
+  page: number;
+  pageSize: number;
+  total: number;
+};

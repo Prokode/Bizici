@@ -31,6 +31,7 @@ export interface Product {
   reviews: number;
   totalSell: number;
   applyDiscount: boolean;
+  ageRestricted: boolean;
   tags: string[];
   stockStatus: ProductStockStatus;
   imageUrl?: string | null;

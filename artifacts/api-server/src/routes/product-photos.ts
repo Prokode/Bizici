@@ -5,6 +5,8 @@ import { requireAuth, requireShopAccess } from "../lib/auth";
 import { ObjectNotFoundError, ObjectStorageService, objectStorageClient } from "../lib/objectStorage";
 import { setObjectAclPolicy } from "../lib/objectAcl";
 import { ProductPhotoUpload, MAX_PRODUCT_PHOTO_BYTES, PRODUCT_PHOTO_TYPES, imageTypeFromBytes } from "../lib/productPhotos";
+import { Product } from "@workspace/db";
+import { verifyAgePhotoAccessToken } from "../lib/age-verification";
 import { RequestProductPhotoUploadBody } from "@workspace/api-zod";
 import { createLocalPhotoUpload, isLocalPhotoPath, localPhotoFile, localPhotosEnabled, publishLocalPhoto, LocalPhotoError } from "../lib/localPhotoStorage";
 
@@ -20,6 +22,19 @@ router.get("/product-photos/:photoId", async (req, res) => {
   }
   const upload = await ProductPhotoUpload.findOne({ _id: req.params.photoId, completedAt: { $ne: null } }).lean();
   if (!upload) { res.status(404).end(); return; }
+  const path = photoPath(String(upload._id));
+  const usedByRestrictedProduct = await Product.exists({
+    deletedAt: null,
+    ageRestricted: true,
+    $or: [{ photos: path }, { "variations.photos": path }],
+  });
+  if (
+    usedByRestrictedProduct &&
+    !verifyAgePhotoAccessToken(String(upload._id), req.query.ageAccess)
+  ) {
+    res.status(404).end();
+    return;
+  }
   try {
     if (!upload.finalObjectPath) { res.status(404).end(); return; }
     const file = isLocalPhotoPath(upload.finalObjectPath)
@@ -30,7 +45,9 @@ router.get("/product-photos/:photoId", async (req, res) => {
     res.set({
       "Content-Type": upload.contentType,
       "Content-Length": String(metadata.size),
-      "Cache-Control": "public, max-age=31536000, immutable",
+      "Cache-Control": usedByRestrictedProduct
+        ? "private, no-store"
+        : "public, max-age=31536000, immutable",
       "X-Content-Type-Options": "nosniff",
     });
     file.createReadStream().on("error", (err) => {
@@ -109,7 +126,9 @@ router.post("/shops/:shopId/product-photos/:uploadId/complete", requireAuth, req
       res.status(400).json({ error: "Invalid image bytes or size" }); return;
     }
     await destination.setMetadata({ contentType });
-    await setObjectAclPolicy(destination, { owner: req.userId, visibility: "public" });
+    // Product photos are only exposed through this route, which applies age
+    // access checks before streaming restricted images.
+    await setObjectAclPolicy(destination, { owner: req.userId, visibility: "private" });
     // Concurrent completion attempts publish only one immutable copy.
     const published = await ProductPhotoUpload.updateOne(
       { _id: upload._id, completedAt: null },

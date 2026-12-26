@@ -20,6 +20,9 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
+  AdminCatalogReportPage,
+  AgeVerificationInput,
+  AgeVerificationStatus,
   AnalyzePhotoInput,
   Basket,
   BasketItemInput,
@@ -27,6 +30,9 @@ import type {
   CatalogLikeInput,
   CatalogLikeList,
   CatalogLikeState,
+  CatalogReport,
+  CatalogReportInput,
+  CatalogReportStatusInput,
   Category,
   ChatConversationCreateInput,
   ChatMessageCreateInput,
@@ -46,12 +52,14 @@ import type {
   FavoriteState,
   GetConversation200,
   GetMyNotificationsParams,
+  GetPublicProductPhotoParams,
   HealthStatus,
   InterestInput,
   InterestPreferences,
   InviteMemberInput,
   KycStatusResponse,
   KycSubmitBody,
+  ListAdminCatalogReportsParams,
   ListCategoriesParams,
   ListCitiesParams,
   ListConversationMessages200,
@@ -964,20 +972,29 @@ export const useCompleteProductPhotoUpload = <TError = ErrorType<void>,
       return useMutation(getCompleteProductPhotoUploadMutationOptions(options));
     }
 
-export const getGetPublicProductPhotoUrl = (photoId: string,) => {
+export const getGetPublicProductPhotoUrl = (photoId: string,
+    params?: GetPublicProductPhotoParams,) => {
+  const normalizedParams = new URLSearchParams();
 
+  Object.entries(params || {}).forEach(([key, value]) => {
 
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : value.toString())
+    }
+  });
 
+  const stringifiedParams = normalizedParams.toString();
 
-  return `/api/product-photos/${photoId}`
+  return stringifiedParams.length > 0 ? `/api/product-photos/${photoId}?${stringifiedParams}` : `/api/product-photos/${photoId}`
 }
 
 /**
- * @summary Public product image, no sign-in required
+ * @summary Public product image; adult-restricted photos require a short-lived age authorization
  */
-export const getPublicProductPhoto = async (photoId: string, options?: RequestInit): Promise<Blob> => {
+export const getPublicProductPhoto = async (photoId: string,
+    params?: GetPublicProductPhotoParams, options?: RequestInit): Promise<Blob> => {
 
-  return customFetch<Blob>(getGetPublicProductPhotoUrl(photoId),
+  return customFetch<Blob>(getGetPublicProductPhotoUrl(photoId,params),
   {
     ...options,
     method: 'GET'
@@ -990,23 +1007,25 @@ export const getPublicProductPhoto = async (photoId: string, options?: RequestIn
 
 
 
-export const getGetPublicProductPhotoQueryKey = (photoId: string,) => {
+export const getGetPublicProductPhotoQueryKey = (photoId: string,
+    params?: GetPublicProductPhotoParams,) => {
     return [
-    `/api/product-photos/${photoId}`
+    `/api/product-photos/${photoId}`, ...(params ? [params] : [])
     ] as const;
     }
 
 
-export const getGetPublicProductPhotoQueryOptions = <TData = Awaited<ReturnType<typeof getPublicProductPhoto>>, TError = ErrorType<void>>(photoId: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getPublicProductPhoto>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+export const getGetPublicProductPhotoQueryOptions = <TData = Awaited<ReturnType<typeof getPublicProductPhoto>>, TError = ErrorType<void>>(photoId: string,
+    params?: GetPublicProductPhotoParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getPublicProductPhoto>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getGetPublicProductPhotoQueryKey(photoId);
+  const queryKey =  queryOptions?.queryKey ?? getGetPublicProductPhotoQueryKey(photoId,params);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof getPublicProductPhoto>>> = ({ signal }) => getPublicProductPhoto(photoId, { signal, ...requestOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getPublicProductPhoto>>> = ({ signal }) => getPublicProductPhoto(photoId,params, { signal, ...requestOptions });
 
 
 
@@ -1020,15 +1039,16 @@ export type GetPublicProductPhotoQueryError = ErrorType<void>
 
 
 /**
- * @summary Public product image, no sign-in required
+ * @summary Public product image; adult-restricted photos require a short-lived age authorization
  */
 
 export function useGetPublicProductPhoto<TData = Awaited<ReturnType<typeof getPublicProductPhoto>>, TError = ErrorType<void>>(
- photoId: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getPublicProductPhoto>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+ photoId: string,
+    params?: GetPublicProductPhotoParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getPublicProductPhoto>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
 
  ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
 
-  const queryOptions = getGetPublicProductPhotoQueryOptions(photoId,options)
+  const queryOptions = getGetPublicProductPhotoQueryOptions(photoId,params,options)
 
   const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
 
@@ -1413,6 +1433,348 @@ export const useSearchPublicProductPhotos = <TError = ErrorType<void>,
         TContext
       > => {
       return useMutation(getSearchPublicProductPhotosMutationOptions(options));
+    }
+
+export const getGetMyAgeVerificationUrl = () => {
+
+
+
+
+  return `/api/me/age-verification`
+}
+
+export const getMyAgeVerification = async ( options?: RequestInit): Promise<AgeVerificationStatus> => {
+
+  return customFetch<AgeVerificationStatus>(getGetMyAgeVerificationUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetMyAgeVerificationQueryKey = () => {
+    return [
+    `/api/me/age-verification`
+    ] as const;
+    }
+
+
+export const getGetMyAgeVerificationQueryOptions = <TData = Awaited<ReturnType<typeof getMyAgeVerification>>, TError = ErrorType<void>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getMyAgeVerification>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetMyAgeVerificationQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getMyAgeVerification>>> = ({ signal }) => getMyAgeVerification({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getMyAgeVerification>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetMyAgeVerificationQueryResult = NonNullable<Awaited<ReturnType<typeof getMyAgeVerification>>>
+export type GetMyAgeVerificationQueryError = ErrorType<void>
+
+
+
+export function useGetMyAgeVerification<TData = Awaited<ReturnType<typeof getMyAgeVerification>>, TError = ErrorType<void>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getMyAgeVerification>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetMyAgeVerificationQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getRecordMyAgeVerificationUrl = () => {
+
+
+
+
+  return `/api/me/age-verification`
+}
+
+export const recordMyAgeVerification = async (ageVerificationInput: AgeVerificationInput, options?: RequestInit): Promise<AgeVerificationStatus> => {
+
+  return customFetch<AgeVerificationStatus>(getRecordMyAgeVerificationUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(ageVerificationInput)
+  }
+);}
+
+
+
+
+export const getRecordMyAgeVerificationMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof recordMyAgeVerification>>, TError,{data: BodyType<AgeVerificationInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof recordMyAgeVerification>>, TError,{data: BodyType<AgeVerificationInput>}, TContext> => {
+
+const mutationKey = ['recordMyAgeVerification'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof recordMyAgeVerification>>, {data: BodyType<AgeVerificationInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  recordMyAgeVerification(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RecordMyAgeVerificationMutationResult = NonNullable<Awaited<ReturnType<typeof recordMyAgeVerification>>>
+    export type RecordMyAgeVerificationMutationBody = BodyType<AgeVerificationInput>
+    export type RecordMyAgeVerificationMutationError = ErrorType<void>
+
+    export const useRecordMyAgeVerification = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof recordMyAgeVerification>>, TError,{data: BodyType<AgeVerificationInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof recordMyAgeVerification>>,
+        TError,
+        {data: BodyType<AgeVerificationInput>},
+        TContext
+      > => {
+      return useMutation(getRecordMyAgeVerificationMutationOptions(options));
+    }
+
+export const getCreateCatalogReportUrl = () => {
+
+
+
+
+  return `/api/reports`
+}
+
+export const createCatalogReport = async (catalogReportInput: CatalogReportInput, options?: RequestInit): Promise<CatalogReport> => {
+
+  return customFetch<CatalogReport>(getCreateCatalogReportUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(catalogReportInput)
+  }
+);}
+
+
+
+
+export const getCreateCatalogReportMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createCatalogReport>>, TError,{data: BodyType<CatalogReportInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createCatalogReport>>, TError,{data: BodyType<CatalogReportInput>}, TContext> => {
+
+const mutationKey = ['createCatalogReport'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createCatalogReport>>, {data: BodyType<CatalogReportInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  createCatalogReport(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateCatalogReportMutationResult = NonNullable<Awaited<ReturnType<typeof createCatalogReport>>>
+    export type CreateCatalogReportMutationBody = BodyType<CatalogReportInput>
+    export type CreateCatalogReportMutationError = ErrorType<void>
+
+    export const useCreateCatalogReport = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createCatalogReport>>, TError,{data: BodyType<CatalogReportInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof createCatalogReport>>,
+        TError,
+        {data: BodyType<CatalogReportInput>},
+        TContext
+      > => {
+      return useMutation(getCreateCatalogReportMutationOptions(options));
+    }
+
+export const getListAdminCatalogReportsUrl = (params?: ListAdminCatalogReportsParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : value.toString())
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/admin/reports?${stringifiedParams}` : `/api/admin/reports`
+}
+
+export const listAdminCatalogReports = async (params?: ListAdminCatalogReportsParams, options?: RequestInit): Promise<AdminCatalogReportPage> => {
+
+  return customFetch<AdminCatalogReportPage>(getListAdminCatalogReportsUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListAdminCatalogReportsQueryKey = (params?: ListAdminCatalogReportsParams,) => {
+    return [
+    `/api/admin/reports`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getListAdminCatalogReportsQueryOptions = <TData = Awaited<ReturnType<typeof listAdminCatalogReports>>, TError = ErrorType<void>>(params?: ListAdminCatalogReportsParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listAdminCatalogReports>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListAdminCatalogReportsQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listAdminCatalogReports>>> = ({ signal }) => listAdminCatalogReports(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listAdminCatalogReports>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListAdminCatalogReportsQueryResult = NonNullable<Awaited<ReturnType<typeof listAdminCatalogReports>>>
+export type ListAdminCatalogReportsQueryError = ErrorType<void>
+
+
+
+export function useListAdminCatalogReports<TData = Awaited<ReturnType<typeof listAdminCatalogReports>>, TError = ErrorType<void>>(
+ params?: ListAdminCatalogReportsParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listAdminCatalogReports>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListAdminCatalogReportsQueryOptions(params,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getUpdateAdminCatalogReportUrl = (reportId: string,) => {
+
+
+
+
+  return `/api/admin/reports/${reportId}`
+}
+
+export const updateAdminCatalogReport = async (reportId: string,
+    catalogReportStatusInput: CatalogReportStatusInput, options?: RequestInit): Promise<CatalogReport> => {
+
+  return customFetch<CatalogReport>(getUpdateAdminCatalogReportUrl(reportId),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(catalogReportStatusInput)
+  }
+);}
+
+
+
+
+export const getUpdateAdminCatalogReportMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateAdminCatalogReport>>, TError,{reportId: string;data: BodyType<CatalogReportStatusInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateAdminCatalogReport>>, TError,{reportId: string;data: BodyType<CatalogReportStatusInput>}, TContext> => {
+
+const mutationKey = ['updateAdminCatalogReport'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateAdminCatalogReport>>, {reportId: string;data: BodyType<CatalogReportStatusInput>}> = (props) => {
+          const {reportId,data} = props ?? {};
+
+          return  updateAdminCatalogReport(reportId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateAdminCatalogReportMutationResult = NonNullable<Awaited<ReturnType<typeof updateAdminCatalogReport>>>
+    export type UpdateAdminCatalogReportMutationBody = BodyType<CatalogReportStatusInput>
+    export type UpdateAdminCatalogReportMutationError = ErrorType<void>
+
+    export const useUpdateAdminCatalogReport = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateAdminCatalogReport>>, TError,{reportId: string;data: BodyType<CatalogReportStatusInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof updateAdminCatalogReport>>,
+        TError,
+        {reportId: string;data: BodyType<CatalogReportStatusInput>},
+        TContext
+      > => {
+      return useMutation(getUpdateAdminCatalogReportMutationOptions(options));
     }
 
 export const getHealthCheckUrl = () => {

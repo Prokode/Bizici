@@ -6,3 +6,4 @@
 - [Mobile request deadlines](mobile-request-deadlines.md) — short read timeouts must remain opt-in and cover token acquisition through body parsing.
 - [Client discovery redesign](client-discovery-redesign.md) — keep the full-bleed map, terracotta search bar, navy category filters, and bottom tabs.
 - [Shop catalog priority](shop-catalog-priority.md) — keep customer shop pages product-first; compress seller details and move secondary explanations below the catalog.
+- [API test runner](api-test-runner.md) — isolate pure logic from workspace services so focused Node tests need no new runtime package.

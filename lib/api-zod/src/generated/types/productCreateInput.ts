@@ -30,4 +30,5 @@ export interface ProductCreateInput {
   category?: string | null;
   stockStatus?: ProductCreateInputStockStatus;
   applyDiscount?: boolean;
+  ageRestricted?: boolean;
 }

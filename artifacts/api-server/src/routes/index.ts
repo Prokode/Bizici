@@ -23,6 +23,7 @@ import productPhotosRouter from "./product-photos";
 import localPhotoUploadsRouter from "./local-photo-uploads";
 import catalogLikesRouter from "./catalog-likes";
 import engagementRouter from "./engagement";
+import catalogReportsRouter from "./catalog-reports";
 
 const router: IRouter = Router();
 
@@ -31,6 +32,7 @@ const router: IRouter = Router();
 // reaches them (Express middleware semantics), even for paths owned by a
 // later router, which would otherwise reject our admin login as unauthorized.
 router.use(adminRouter);
+router.use(catalogReportsRouter);
 // KYC router carries both admin and seller endpoints. Mounted right after
 // adminRouter so its `/admin/kyc/*` paths are reached before any
 // `requireAuth`-mounted router would intercept them.

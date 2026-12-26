@@ -75,6 +75,43 @@
     "openError": "Could not open this page.",
     "invalidLink": "Use an official HTTPS link for each network."
   },
+  "ageGate": {
+    "title": "Adults-only product",
+    "hiddenProduct": "18+ product",
+    "hiddenSummary": "Sign in and confirm your age to view this product.",
+    "access": "View 18+ product",
+    "birthDate": "Date of birth",
+    "birthDatePlaceholder": "DD/MM/YYYY",
+    "confirm": "I confirm that I am 18 or older",
+    "submit": "Check age",
+    "checking": "Checking…",
+    "privacy": "Your date of birth is checked securely and is not saved.",
+    "invalidDate": "Enter a valid date in the past.",
+    "notConfirmed": "Confirm that you are 18 or older to continue.",
+    "underage": "This account cannot access 18+ products.",
+    "approved": "Age confirmed. The product is now available.",
+    "error": "Age could not be checked. Please try again."
+  },
+  "reports": {
+    "reportShop": "Report shop",
+    "reportProduct": "Report product",
+    "title": "Report this content",
+    "reasonLabel": "Why are you reporting it?",
+    "reason": {
+      "misleading": "False or misleading",
+      "inappropriate": "Inappropriate content",
+      "ageCheckNeeded": "It should require an age check"
+    },
+    "message": "Additional details (optional)",
+    "messagePlaceholder": "Share details that may help the moderation team.",
+    "charCount": "{{count}} / 1000",
+    "submit": "Send report",
+    "sending": "Sending…",
+    "sentTitle": "Report sent",
+    "sentBody": "Thank you. The moderation team will review it.",
+    "duplicate": "You already reported this item for this reason.",
+    "error": "The report could not be sent. Please try again."
+  },
   "nav": {
     "map": "Map",
     "search": "Search",

@@ -21,7 +21,7 @@ router.get("/public/catalog/:shopId/likes", async (req, res) => {
   const clerkId = (auth.sessionClaims?.userId as string | undefined) ?? auth.userId;
   const viewer = clerkId ? await User.findOne({ clerkUserId: clerkId }).select("_id").lean() : null;
   const [products, services] = await Promise.all([
-    Product.find({ shop: shop._id, deletedAt: null }).select("_id").lean(),
+    Product.find({ shop: shop._id, deletedAt: null, ageRestricted: { $ne: true } }).select("_id").lean(),
     Service.find({ shop: shop._id, deletedAt: null, isActive: true }).select("_id").lean(),
   ]);
   const items = await CatalogLike.aggregate([
@@ -49,7 +49,7 @@ router.put("/catalog/:kind/:itemId/like", requireAuth, async (req, res) => {
     res.status(400).json({ error: "A valid product/service id and boolean liked are required" }); return;
   }
   const item = kind === "product"
-    ? await Product.findOne({ _id: itemId, deletedAt: null }).select("shop").lean()
+    ? await Product.findOne({ _id: itemId, deletedAt: null, ageRestricted: { $ne: true } }).select("shop").lean()
     : await Service.findOne({ _id: itemId, deletedAt: null, isActive: true }).select("shop").lean();
   const shop = item ? await Shop.findById(item.shop).lean() : null;
   if (!item || !shop || !isPublicShopKycAllowed(shop.kyc?.status)) {

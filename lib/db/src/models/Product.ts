@@ -57,6 +57,7 @@ const ProductSchema = new Schema(
     reviews: { type: Number, min: 0, default: 0 },
     totalSell: { type: Number, min: 0, default: 0 },
     applyDiscount: { type: Boolean, default: false },
+    ageRestricted: { type: Boolean, default: false, index: true },
 
     tags: [{ type: String }],
     stockStatus: {

@@ -21,11 +21,15 @@ export const productsController = {
       .populate("categories")
       .sort({ createdAt: -1 })
       .lean();
-    res.json(products.map(serializeProduct));
+    res.json(products.map((product) => serializeProduct(product)));
   },
 
   create: async (req: Request, res: Response) => {
     const body = req.body ?? {};
+    if (body.ageRestricted !== undefined && typeof body.ageRestricted !== "boolean") {
+      res.status(400).json({ error: "ageRestricted must be a boolean" });
+      return;
+    }
     if (!validProductPhotos(body)) {
       res.status(400).json({ error: "Product photos must be uploaded first; local device paths cannot be saved" });
       return;
@@ -87,6 +91,7 @@ export const productsController = {
       stockStatus:
         body.stockStatus === "out_of_stock" ? "out_of_stock" : "in_stock",
       applyDiscount: !!body.applyDiscount,
+      ageRestricted: body.ageRestricted === true,
     });
 
     const populated = await Product.findById(created._id)
@@ -101,6 +106,10 @@ export const productsController = {
       return;
     }
     const body = req.body ?? {};
+    if (body.ageRestricted !== undefined && typeof body.ageRestricted !== "boolean") {
+      res.status(400).json({ error: "ageRestricted must be a boolean" });
+      return;
+    }
     if (!validProductPhotos(body)) {
       res.status(400).json({ error: "Product photos must be uploaded first; local device paths cannot be saved" });
       return;
@@ -127,6 +136,9 @@ export const productsController = {
     }
     if (body.applyDiscount !== undefined)
       update.applyDiscount = !!body.applyDiscount;
+    if (typeof body.ageRestricted === "boolean") {
+      update.ageRestricted = body.ageRestricted;
+    }
     if (body.stockStatus === "in_stock" || body.stockStatus === "out_of_stock") {
       update.stockStatus = body.stockStatus;
     }
