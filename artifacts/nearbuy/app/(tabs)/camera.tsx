@@ -14,6 +14,7 @@ import {
   View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { KeyboardAwareScrollViewCompat } from "@/components/KeyboardAwareScrollViewCompat";
 import { Feather } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
 import * as Location from "expo-location";
@@ -395,70 +396,78 @@ export default function CameraTab() {
   );
 
   const renderCaptured = (analyzing: boolean) => (
-    <View style={styles.capturedWrap}>
-      {radiusPicker}
-      {photoUri && (
-        <Image source={{ uri: photoUri }} style={styles.previewImg} />
-      )}
-      <Text style={[styles.label, { color: colors.foreground, marginTop: 16 }]}>
-        {t("camera.hintLabel")}
-      </Text>
-      <Text
-        style={[styles.labelHelp, { color: colors.mutedForeground }]}
-      >
-        {t("camera.hintHelp")}
-      </Text>
-      <TextInput
-        value={hint}
-        onChangeText={setHint}
-        placeholder={t("camera.hintPlaceholder")}
-        placeholderTextColor={colors.mutedForeground}
-        editable={!analyzing}
-        style={[
-          styles.hintInput,
-          {
-            backgroundColor: colors.muted,
-            color: colors.foreground,
-            borderColor: colors.border,
-          },
-        ]}
-      />
-
-      {(photoError || visualSearchMutation.isError) && (
-        <Text style={[styles.errorText, { color: colors.destructive }]}>
-          {photoError
-            ? t("camera.invalidImage")
-            : visualSearchMutation.error instanceof VisualSearchError
-              ? t(`camera.${visualSearchMutation.error.code}`)
-              : t("camera.analyzeError")}
+    <KeyboardAwareScrollViewCompat
+      style={styles.capturedScroll}
+      contentContainerStyle={styles.capturedScrollContent}
+      keyboardShouldPersistTaps="handled"
+      keyboardDismissMode="on-drag"
+      bottomOffset={20}
+    >
+      <View style={styles.capturedWrap}>
+        {radiusPicker}
+        {photoUri && (
+          <Image source={{ uri: photoUri }} style={styles.previewImg} />
+        )}
+        <Text style={[styles.label, { color: colors.foreground, marginTop: 16 }]}>
+          {t("camera.hintLabel")}
         </Text>
-      )}
+        <Text
+          style={[styles.labelHelp, { color: colors.mutedForeground }]}
+        >
+          {t("camera.hintHelp")}
+        </Text>
+        <TextInput
+          value={hint}
+          onChangeText={setHint}
+          placeholder={t("camera.hintPlaceholder")}
+          placeholderTextColor={colors.mutedForeground}
+          editable={!analyzing}
+          style={[
+            styles.hintInput,
+            {
+              backgroundColor: colors.muted,
+              color: colors.foreground,
+              borderColor: colors.border,
+            },
+          ]}
+        />
 
-      <View style={{ height: 16 }} />
-      <Button
-        title={analyzing ? t("camera.analyzing") : t("camera.analyze")}
-        size="lg"
-        fullWidth
-        onPress={onAnalyze}
-        disabled={analyzing || !center || !photoBase64 || !!photoError}
-        icon={
-          analyzing ? (
-            <ActivityIndicator size="small" color={colors.primaryForeground} />
-          ) : (
-            <Feather name="zap" size={20} color={colors.primaryForeground} />
-          )
-        }
-      />
-      <View style={{ height: 8 }} />
-      <Button
-        title={t("camera.retake")}
-        variant="ghost"
-        fullWidth
-        onPress={reset}
-        disabled={analyzing}
-        icon={<Feather name="refresh-ccw" size={18} color={colors.primary} />}
-      />
-    </View>
+        {(photoError || visualSearchMutation.isError) && (
+          <Text style={[styles.errorText, { color: colors.destructive }]}>
+            {photoError
+              ? t("camera.invalidImage")
+              : visualSearchMutation.error instanceof VisualSearchError
+                ? t(`camera.${visualSearchMutation.error.code}`)
+                : t("camera.analyzeError")}
+          </Text>
+        )}
+
+        <View style={{ height: 16 }} />
+        <Button
+          title={analyzing ? t("camera.analyzing") : t("camera.analyze")}
+          size="lg"
+          fullWidth
+          onPress={onAnalyze}
+          disabled={analyzing || !center || !photoBase64 || !!photoError}
+          icon={
+            analyzing ? (
+              <ActivityIndicator size="small" color={colors.primaryForeground} />
+            ) : (
+              <Feather name="zap" size={20} color={colors.primaryForeground} />
+            )
+          }
+        />
+        <View style={{ height: 8 }} />
+        <Button
+          title={t("camera.retake")}
+          variant="ghost"
+          fullWidth
+          onPress={reset}
+          disabled={analyzing}
+          icon={<Feather name="refresh-ccw" size={18} color={colors.primary} />}
+        />
+      </View>
+    </KeyboardAwareScrollViewCompat>
   );
 
   const renderSearchActions = () => (
@@ -716,7 +725,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
   },
 
-  capturedWrap: { flex: 1, paddingTop: 4 },
+  capturedScroll: { flex: 1 },
+  capturedScrollContent: { flexGrow: 1, paddingBottom: 24 },
+  capturedWrap: { paddingTop: 4 },
   previewImg: {
     width: "100%",
     aspectRatio: 1,
