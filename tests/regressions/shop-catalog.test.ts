@@ -58,7 +58,8 @@ test("both routes place catalog after currency preference and retain contextual 
   assert.match(ui, /horizontal showsHorizontalScrollIndicator=\{false\}/);
   assert.match(ui, /gridCard: \{ width: "48%", flexGrow: 0/);
   assert.match(ui, /item\.price \* 100/);
-  assert.ok(ui.includes("<ProductGallery photos={item.photos ?? []}"));
+  assert.ok(ui.includes("<ProductGallery photos={item.photos}"));
+  assert.match(ui, /catalogNoPhoto/);
   assert.match(ui, /heart: \{ alignSelf: "flex-end", minWidth: 44, height: 44/);
   assert.ok(ui.indexOf("</View>", ui.indexOf("<ProductGallery")) < ui.indexOf('testID={`catalog-like-'));
 });
@@ -98,20 +99,48 @@ test("viewer caches are account scoped and rapid taps are guarded until saved", 
   assert.ok(hook.indexOf("await setCatalogLike") < hook.indexOf("queryClient.setQueryData"));
 });
 
-test("product and service inquiry actions use the filled discuss-button style in every catalog card", () => {
+test("product catalog cards route to details while service inquiry remains on service cards", () => {
   const ui = source("artifacts/nearbuy/components/ShopCatalog.tsx");
-  assert.match(ui, /<Button[\s\S]*?title=\{t\(product \? "askItem\.askProduct" : "askItem\.askService"\)\}[\s\S]*?size="sm"[\s\S]*?fullWidth[\s\S]*?numberOfLines=\{2\}[\s\S]*?fontSize: 13, lineHeight: 16[\s\S]*?color=\{colors\.primaryForeground\}[\s\S]*?testID=\{`catalog-ask-\$\{kind\}-\$\{item\.id\}`\}[\s\S]*?borderRadius: 14/);
+  assert.match(ui, /title=\{t\("catalog\.viewProduct"\)\}/);
+  assert.match(ui, /onPress=\{\(\) => onOpenProduct\?\.\(catalogProduct!\)\}/);
+  assert.match(ui, /onPress=\{\(\) => onOpenProduct\?\.\(item\)\}/);
+  assert.match(ui, /title=\{t\("askItem\.askService"\)\}/);
+  assert.doesNotMatch(ui, /catalog-ask-product/);
+  assert.doesNotMatch(ui, /catalog-report-product/);
   const fr = source("artifacts/nearbuy/lib/i18n/locales/fr.json");
   const en = source("artifacts/nearbuy/lib/i18n/locales/en.json");
-  assert.match(fr, /"askProduct": "Demander ce produit"/);
   assert.match(fr, /"askService": "Demander ce service"/);
-  assert.match(en, /"askProduct": "Ask about product"/);
+  assert.match(fr, /"viewProduct": "Voir les détails"/);
   assert.match(en, /"askService": "Ask about service"/);
+  assert.match(en, /"viewProduct": "View details"/);
   assert.ok(ui.includes('horizontal ? <ScrollView horizontal'));
   assert.ok(ui.includes('<View style={styles.grid}>'));
   const button = source("artifacts/nearbuy/components/ui/Button.tsx");
   assert.match(button, /variant = "primary"/);
   assert.match(button, /case "primary": return colors\.primary/);
+});
+
+test("product detail is linked from shop, map rows, and search, with seller chat and guarded report/like/age actions", () => {
+  const detail = source("artifacts/nearbuy/app/product/[shopId]/[productId].tsx");
+  const shop = source("artifacts/nearbuy/app/shop/[shopId].tsx");
+  const map = source("artifacts/nearbuy/components/ShopBottomSheet.tsx");
+  const search = source("artifacts/nearbuy/app/(tabs)/search.tsx");
+  assert.match(shop, /onOpenProduct=\{\(item\) => router\.push\(`\/product\/\$\{shop\.id\}\/\$\{item\.id\}`/);
+  assert.match(map, /router\.push\(`\/product\/\$\{shopId\}\/\$\{productId\}`/);
+  assert.match(search, /router\.push\(`\/product\/\$\{hit\.shopId\}\/\$\{hit\.id\}`/);
+  assert.match(detail, /<ProductGallery photos=\{product\.photos\} label=\{product\.name\}/);
+  assert.match(detail, /useCatalogLikes\(shopId, returnTo\)/);
+  assert.match(detail, /showProduct && product\.ageRestricted !== true/);
+  assert.match(detail, /productDetails\.addFavorite/);
+  assert.match(detail, /chatShopHref\(shop\.id, \{ kind: "product", id: product\.id, name: product\.name \}\)/);
+  assert.match(detail, /<CatalogReportModal/);
+  assert.match(detail, /useGetMyAgeVerification/);
+  assert.match(detail, /product\?\.ageRedacted === true/);
+  assert.match(detail, /product\.colors\?\.length/);
+  assert.match(detail, /product\.sizes\?\.length/);
+  assert.doesNotMatch(detail, /Buy Now|checkout|cart/i);
+  assert.match(source("artifacts/nearbuy/lib/i18n/locales/fr.json"), /"askSeller": "Demander au vendeur"/);
+  assert.match(source("artifacts/nearbuy/lib/i18n/locales/en.json"), /"askSeller": "Ask the seller"/);
 });
 
 test("vote handler saves, reloads, deduplicates and removes account votes for products and services", async (context) => {

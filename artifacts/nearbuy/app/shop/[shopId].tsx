@@ -6,10 +6,8 @@ import { Feather } from "@expo/vector-icons";
 import { Stack, router, useLocalSearchParams } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useQuery } from "@tanstack/react-query";
-import { useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { useAuth } from "@clerk/expo";
-import { getGetMyAgeVerificationQueryKey, type AgeVerificationStatus, useGetMyAgeVerification } from "@workspace/api-client-react";
 import { useColors } from "@/hooks/useColors";
 import { Button } from "@/components/ui/Button";
 import { fetchShopDetail } from "@/lib/api/shops";
@@ -21,9 +19,7 @@ import { ZoomablePhoto } from "@/components/ZoomablePhoto";
 import { ShopProductFilters, useShopProductFilters } from "@/components/ShopProductFilters";
 import { ShopCatalog } from "@/components/ShopCatalog";
 import { FavoriteShopButton } from "@/components/FavoriteShopButton";
-import { AgeVerificationModal } from "@/components/AgeVerificationModal";
 import { CatalogReportModal } from "@/components/CatalogReportModal";
-import type { CatalogProduct } from "@/components/ShopCatalog";
 
 type SocialNetwork = "instagram" | "tiktok" | "facebook";
 type ReportTarget = {
@@ -65,19 +61,9 @@ export default function ShopDetails() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
   const { t } = useTranslation();
-  const queryClient = useQueryClient();
   const { isLoaded, isSignedIn, userId, getToken } = useAuth();
-  const [ageModalOpen, setAgeModalOpen] = useState(false);
   const [reportTarget, setReportTarget] = useState<ReportTarget | null>(null);
-  const ageQueryKey = [...getGetMyAgeVerificationQueryKey(), userId ?? "signed-out"];
   const shopQueryKey = ["public-shop", shopId, userId ?? "anonymous"];
-  const ageVerification = useGetMyAgeVerification({
-    query: {
-      enabled: !!isLoaded && !!isSignedIn && !!userId,
-      queryKey: ageQueryKey,
-      staleTime: 30_000,
-    },
-  });
   const detail = useQuery({
     queryKey: shopQueryKey,
     queryFn: ({ signal }) => fetchShopDetail(shopId, {
@@ -126,26 +112,6 @@ export default function ShopDetails() {
     );
   };
 
-  const openAgeRestrictedProduct = () => {
-    if (!isLoaded) return;
-    if (!isSignedIn) {
-      router.push({
-        pathname: "/(auth)/sign-in",
-        params: { next: `/shop/${shopId}` },
-      } as never);
-      return;
-    }
-    if (ageVerification.data?.result === "underage") {
-      Alert.alert(t("ageGate.title"), t("ageGate.underage"));
-      return;
-    }
-    if (ageVerification.data?.result === "adult") {
-      void queryClient.invalidateQueries({ queryKey: shopQueryKey });
-      return;
-    }
-    setAgeModalOpen(true);
-  };
-
   const openReport = (target: ReportTarget) => {
     if (!isLoaded) return;
     if (!isSignedIn) {
@@ -156,17 +122,6 @@ export default function ShopDetails() {
       return;
     }
     setReportTarget(target);
-  };
-
-  const handleAgeVerification = (result: AgeVerificationStatus) => {
-    queryClient.setQueryData(ageQueryKey, result);
-    setAgeModalOpen(false);
-    if (result.result === "adult") {
-      Alert.alert(t("ageGate.title"), t("ageGate.approved"));
-      void queryClient.invalidateQueries({ queryKey: shopQueryKey });
-    } else {
-      Alert.alert(t("ageGate.title"), t("ageGate.underage"));
-    }
   };
 
   return (
@@ -315,15 +270,8 @@ export default function ShopDetails() {
                 selectedCategoryId={productFilters.filters.category}
                 onSelectCategory={(category) => productFilters.setFilters(current => ({ ...current, category }))}
                 formatPrice={formatPrice}
-                onAskProduct={(item) => router.push(chatShopHref(shop.id, { kind: "product", id: item.id, name: item.name }) as never)}
+                onOpenProduct={(item) => router.push(`/product/${shop.id}/${item.id}` as never)}
                 onAskService={(item) => router.push(chatShopHref(shop.id, { kind: "service", id: item.id, name: item.title }) as never)}
-                onAccessAgeRestrictedProduct={(_item: CatalogProduct) => openAgeRestrictedProduct()}
-                onReportProduct={(item) => openReport({
-                  targetType: "product",
-                  targetId: item.id,
-                  targetName: item.ageRedacted ? t("ageGate.hiddenProduct") : item.name,
-                  shopName: shop.name,
-                })}
               />
               <CurrencyConversionNote />
               {hasServices && (
@@ -353,12 +301,6 @@ export default function ShopDetails() {
           </View>
         )}
       </ScrollView>
-      {ageModalOpen ? (
-        <AgeVerificationModal
-          onClose={() => setAgeModalOpen(false)}
-          onComplete={handleAgeVerification}
-        />
-      ) : null}
       {reportTarget ? (
         <CatalogReportModal
           key={`${reportTarget.targetType}:${reportTarget.targetId}`}

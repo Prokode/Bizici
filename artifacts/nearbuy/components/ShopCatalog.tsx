@@ -35,15 +35,13 @@ type Props = {
   selectedCategoryId: string;
   onSelectCategory: (id: string) => void;
   formatPrice: (minor: number, currency?: ShopCurrency | null) => string;
-  onAskProduct?: (item: CatalogProduct) => void;
+  onOpenProduct?: (item: CatalogProduct) => void;
   onAskService?: (item: CatalogService) => void;
-  onAccessAgeRestrictedProduct?: (item: CatalogProduct) => void;
-  onReportProduct?: (item: CatalogProduct) => void;
 };
 
 export function ShopCatalog({
   shopId, returnTo, currency, products = [], filteredProducts = products, services = [], productFiltersSlot, selectedCategoryId,
-  onSelectCategory, formatPrice, onAskProduct, onAskService, onAccessAgeRestrictedProduct, onReportProduct,
+  onSelectCategory, formatPrice, onOpenProduct, onAskService,
 }: Props) {
   const colors = useColors();
   const { t } = useTranslation();
@@ -101,8 +99,8 @@ export function ShopCatalog({
             : formatPrice(item.price * 100, currency);
     const price = offers.length > 1 ? t("search.fromPrice", { price: amount }) : amount;
     const open = !!expanded[itemKey];
-    const canAsk = product ? !!onAskProduct : !!onAskService;
-    const ask = () => product ? onAskProduct?.(item as CatalogProduct) : onAskService?.(item as CatalogService);
+    const canAsk = !!onAskService;
+    const ask = () => onAskService?.(item as CatalogService);
     return <View key={itemKey} style={[
       styles.card,
       { backgroundColor: colors.card, borderColor: colors.border },
@@ -116,10 +114,17 @@ export function ShopCatalog({
         </View>
       ) : (
         <View style={styles.photoWrap}>
-          <ProductGallery photos={item.photos ?? []} label={title} height={compact ? 138 : 132} />
+          {item.photos?.length ? (
+            <ProductGallery photos={item.photos} label={title} height={compact ? 138 : 132} />
+          ) : (
+            <View style={[styles.catalogNoPhoto, { height: compact ? 138 : 132, backgroundColor: colors.accent }]}>
+              <Feather name="package" size={27} color={colors.primary} />
+              <Text style={[styles.catalogNoPhotoText, { color: colors.accentForeground }]}>{t("catalog.noPhoto")}</Text>
+            </View>
+          )}
         </View>
       )}
-      {!redacted && !(product && catalogProduct?.ageRestricted) && <Pressable
+      {!product && !redacted && <Pressable
           accessibilityRole="button"
           accessibilityLabel={t(like.likedByMe ? "catalog.unlike" : "catalog.like", { name: title })}
           accessibilityState={{ checked: like.likedByMe, disabled: likes.isPending(kind, item.id) }}
@@ -158,16 +163,17 @@ export function ShopCatalog({
         </Pressable> : null}
       </> : null}
       {!offers.length && item.durationMinutes != null ? <Text style={[styles.meta, muted]}>{t("shopDetails.duration", { minutes: item.durationMinutes })}</Text> : null}
-      {redacted && catalogProduct && onAccessAgeRestrictedProduct ? (
+      {product && onOpenProduct ? (
         <Button
-          title={t("ageGate.access")}
+          title={t("catalog.viewProduct")}
           size="sm"
           fullWidth
-          onPress={() => onAccessAgeRestrictedProduct(catalogProduct)}
-          testID={`catalog-age-access-${catalogProduct.id}`}
+          onPress={() => onOpenProduct?.(catalogProduct!)}
+          testID={`catalog-open-product-${item.id}`}
+          style={{ marginTop: 2, borderRadius: 14 }}
         />
-      ) : canAsk && !redacted ? <Button
-        title={t(product ? "askItem.askProduct" : "askItem.askService")}
+      ) : !product && canAsk && !redacted ? <Button
+        title={t("askItem.askService")}
         size="sm"
         fullWidth
         numberOfLines={2}
@@ -177,17 +183,6 @@ export function ShopCatalog({
         testID={`catalog-ask-${kind}-${item.id}`}
         style={{ marginTop: 2, borderRadius: 14 }}
       /> : null}
-      {product && catalogProduct && onReportProduct ? (
-        <Button
-          title={t("reports.reportProduct")}
-          variant="outline"
-          size="sm"
-          fullWidth
-          onPress={() => onReportProduct(catalogProduct)}
-          testID={`catalog-report-product-${catalogProduct.id}`}
-          style={{ marginTop: 2 }}
-        />
-      ) : null}
     </View>;
   }
 
@@ -214,7 +209,7 @@ export function ShopCatalog({
             accessibilityRole="button"
             accessibilityLabel={t("shopSocial.productOpen", { name: item.name })}
             testID={`catalog-new-product-${item.id}`}
-            onPress={() => onAskProduct?.(item)}
+            onPress={() => onOpenProduct?.(item)}
             style={({ pressed }) => [
               styles.featuredCard,
               { width: featuredCardWidth, backgroundColor: colors.muted, opacity: pressed ? 0.9 : 1 },
@@ -272,11 +267,11 @@ export function ShopCatalog({
                 <Text style={[styles.featuredPrice, { color: colors.onImage }]}>
                   {formatPrice(item.price, currency)}
                 </Text>
-                <View style={[styles.featuredAction, { backgroundColor: colors.secondary }]}>
-                  <Text style={[styles.featuredActionText, { color: colors.secondaryForeground }]}>
-                    {t("shopSocial.discover")}
+                  <View style={[styles.featuredAction, { backgroundColor: colors.primary }]}>
+                    <Text style={[styles.featuredActionText, { color: colors.primaryForeground }]}>
+                    {t("catalog.viewProduct")}
                   </Text>
-                  <Feather name="arrow-right" size={15} color={colors.secondaryForeground} />
+                    <Feather name="arrow-right" size={15} color={colors.primaryForeground} />
                 </View>
               </View>
             </View>
@@ -363,6 +358,8 @@ const styles = StyleSheet.create({
   grid: { flexDirection: "row", flexWrap: "wrap", gap: 10 },
   gridCard: { width: "48%", flexGrow: 0, flexBasis: "48%" },
   photoWrap: { position: "relative", borderRadius: 11, overflow: "hidden" },
+  catalogNoPhoto: { alignItems: "center", justifyContent: "center", gap: 8, borderRadius: 11 },
+  catalogNoPhotoText: { fontSize: 11, fontWeight: "700" },
   heart: { alignSelf: "flex-end", minWidth: 44, height: 44, paddingHorizontal: 8, borderRadius: 22, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 4 },
   likeCount: { fontSize: 12, fontWeight: "700" },
   itemTitle: { fontSize: 14, lineHeight: 19, fontWeight: "700", minHeight: 36 },

@@ -60,6 +60,21 @@
     "outOfStock": "Rupture de stock",
     "duration": "{{minutes}} minutes"
   },
+  "productDetails": {
+    "title": "Détails du produit",
+    "loadError": "Impossible de charger ce produit.",
+    "unavailable": "Ce produit n’est plus disponible.",
+    "backToShop": "Voir la boutique",
+    "description": "À propos du produit",
+    "availableColors": "Couleurs disponibles",
+    "availableSizes": "Tailles disponibles",
+    "openShop": "Ouvrir la boutique",
+    "openHint": "Ouvrir la fiche de ce produit",
+    "addFavorite": "Ajouter {{name}} aux favoris",
+    "removeFavorite": "Retirer {{name}} des favoris",
+    "askSeller": "Demander au vendeur",
+    "askSellerHint": "Poser directement une question sur cet article"
+  },
   "shopSocial": {
     "section": "Réseaux sociaux",
     "follow": "Retrouvez la boutique sur",
@@ -70,7 +85,7 @@
     "tiktokPlaceholder": "https://www.tiktok.com/",
     "facebookPlaceholder": "https://www.facebook.com/",
     "newArrival": "Nouveauté",
-    "discover": "Découvrir",
+    "discover": "Voir le produit",
     "productOpen": "Découvrir {{name}}",
     "openPlatform": "Ouvrir la page {{platform}}",
     "openError": "Impossible d’ouvrir cette page.",
@@ -696,6 +711,7 @@
     "title": "Le catalogue",
     "subtitle": "Découvrez ce qui vous attend.",
     "newProducts": "Nouveaux produits",
+    "viewProduct": "Voir les détails",
     "noPhoto": "Photo indisponible",
     "newServices": "Nouveaux services",
     "mostLiked": "Les plus aimés",

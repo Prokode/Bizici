@@ -26,8 +26,6 @@ import { useCurrency } from "@/contexts/CurrencyContext";
 import { fetchSearchPage, type PublicSearchHit } from "@/lib/api/search";
 import { ProductPhoto } from "@/components/ProductPhoto";
 import { ZoomablePhoto } from "@/components/ZoomablePhoto";
-import { type PublicShop } from "@/lib/api/shops";
-import { ShopBottomSheet } from "@/components/ShopBottomSheet";
 import {
   useListCategories,
   useSearchServices,
@@ -67,7 +65,6 @@ export default function SearchTab() {
   const [center, setCenter] = useState<{ lat: number; lng: number } | null>(
     null,
   );
-  const [openShop, setOpenShop] = useState<PublicShop | null>(null);
   const [selectedCatId, setSelectedCatId] = useState<string | null>(null);
   const [atCustomerOnly, setAtCustomerOnly] = useState(false);
   const [radiusKm, setRadiusKm] = useState(MARKETPLACE_SUGGESTED_KM);
@@ -270,30 +267,7 @@ export default function SearchTab() {
     !!center;
 
   const onPressProduct = async (hit: PublicSearchHit) => {
-    const stub: PublicShop = {
-      id: hit.shopId,
-      currency: hit.currency,
-      sellerId: "",
-      name: hit.shopName,
-      marketName: hit.shopMarketName,
-      stallInfo: null,
-      longitude: 0,
-      latitude: 0,
-      isOpen: hit.shopIsOpen,
-      ratingAvg: 0,
-      ratingCount: 0,
-      distanceMeters: hit.distanceMeters,
-      productCount: 0,
-      previewProducts: [
-        {
-          id: hit.id,
-          name: hit.name,
-          price: hit.price,
-          photo: hit.photo,
-        },
-      ],
-    };
-    setOpenShop(stub);
+    router.push(`/product/${hit.shopId}/${hit.id}` as never);
   };
 
   const onPressProvider = (shopId: string) => {
@@ -547,7 +521,6 @@ export default function SearchTab() {
         />
       )}
 
-      <ShopBottomSheet shop={openShop} onClose={() => setOpenShop(null)} />
     </View>
   );
 }

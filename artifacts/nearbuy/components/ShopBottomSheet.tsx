@@ -283,7 +283,17 @@ export function ShopBottomSheet({ shop, onClose }: Props) {
                     </Text>
                   }
                   renderItem={({ item }) => (
-                    <View
+                    <Pressable
+                      accessibilityRole="button"
+                      accessibilityLabel={t("shopSocial.productOpen", { name: item.ageRedacted ? t("ageGate.hiddenProduct") : item.name })}
+                      accessibilityHint={t("productDetails.openHint")}
+                      testID={`map-product-${shop.id}-${item.id}`}
+                      onPress={() => {
+                        const shopId = shop.id;
+                        const productId = item.id;
+                        onClose();
+                        router.push(`/product/${shopId}/${productId}` as Href);
+                      }}
                       style={[
                         styles.productRow,
                         {
@@ -292,7 +302,7 @@ export function ShopBottomSheet({ shop, onClose }: Props) {
                         },
                       ]}
                     >
-                      {item.photos?.[0] ? (
+                      {!item.ageRedacted && item.photos?.[0] ? (
                         <View style={styles.productPhoto}><ProductGallery
                           photos={item.photos}
                           label={item.name}
@@ -320,9 +330,9 @@ export function ShopBottomSheet({ shop, onClose }: Props) {
                           ]}
                           numberOfLines={1}
                         >
-                          {item.name}
+                          {item.ageRedacted ? t("ageGate.hiddenProduct") : item.name}
                         </Text>
-                        {item.brand && (
+                        {!item.ageRedacted && item.brand && (
                           <Text
                             style={[
                               styles.productBrand,
@@ -334,12 +344,10 @@ export function ShopBottomSheet({ shop, onClose }: Props) {
                           </Text>
                         )}
                       </View>
-                      <Text
-                        style={[styles.price, { color: colors.primary }]}
-                      >
+                      {!item.ageRedacted ? <Text style={[styles.price, { color: colors.primary }]}>
                         {formatPrice(item.price, data?.shop.currency ?? shop?.currency)}
-                      </Text>
-                    </View>
+                      </Text> : <Feather name="chevron-right" size={18} color={colors.mutedForeground} />}
+                    </Pressable>
                   )}
                 />
               )}

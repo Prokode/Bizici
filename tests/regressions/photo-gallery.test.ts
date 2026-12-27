@@ -48,7 +48,10 @@ test("viewer supports pinch, pan, double-tap, close/back, web escape and full-im
 });
 test("product surfaces supply full galleries and search previews resolve their product's real photos", () => {
   assert.match(read("artifacts/nearbuy/app/shop/[shopId].tsx"), /<ShopCatalog/);
-  assert.match(read("artifacts/nearbuy/components/ShopCatalog.tsx"), /photos=\{item\.photos \?\? \[\]\}/);
+  const catalog = read("artifacts/nearbuy/components/ShopCatalog.tsx");
+  assert.match(catalog, /item\.photos\?\.length/);
+  assert.match(catalog, /ProductGallery photos=\{item\.photos\}/);
+  assert.match(catalog, /catalogNoPhoto/);
   assert.match(read("artifacts/nearbuy/components/ShopBottomSheet.tsx"), /photos=\{item\.photos\}/);
   assert.match(read("artifacts/nearbuy-business/app/(home)/shops/[shopId]/add-product.tsx"), /photos=\{photos\}/);
   const productPhoto = read("artifacts/nearbuy/components/ProductPhoto.tsx");

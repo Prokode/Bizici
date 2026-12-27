@@ -40,7 +40,9 @@ test("product slideshow is identical in both apps and preserves full-gallery pho
   const shop = read("artifacts/nearbuy/app/shop/[shopId].tsx");
   assert.doesNotMatch(shop, /product\.photos\.map/);
   assert.match(shop, /<ShopCatalog/);
-  assert.match(read("artifacts/nearbuy/components/ShopCatalog.tsx"), /ProductGallery photos=\{item\.photos \?\? \[\]\}/);
+  const catalog = read("artifacts/nearbuy/components/ShopCatalog.tsx");
+  assert.match(catalog, /ProductGallery photos=\{item\.photos\}/);
+  assert.match(catalog, /catalogNoPhoto/);
 });
 test("price entry labels use only the selected shop currency, without euro or dollar literals", () => {
   for (const locale of ["en", "fr"]) {
