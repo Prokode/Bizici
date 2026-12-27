@@ -3,8 +3,6 @@ const fs = require('fs');
 import { Category } from "./models/Category";
 import { Country } from "./models/Country";
 
-const countries = JSON.parse(fs.readFileSync(`${__dirname}/../_data/countries.json`, 'utf-8'));
-
 const DEFAULT_PRODUCT_CATEGORIES: Array<{
   name: string;
   slug: string;
@@ -65,7 +63,9 @@ export async function seedCountries(): Promise<void> {
   // Load countries when not in DB
   const countryCount = await Country.countDocuments();
   if (countryCount === 0) {
+    const countries = JSON.parse(
+      fs.readFileSync(`${__dirname}/../_data/countries.json`, "utf-8"),
+    );
     await Country.create(countries);
   }
- 
 }

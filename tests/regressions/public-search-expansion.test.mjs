@@ -39,11 +39,14 @@ const built = await build({
     setup(build) {
       build.onResolve({ filter: /^@workspace\/db$/ }, () => ({ path: "db", namespace: "fixtures" }));
       build.onResolve({ filter: /^\.\/openai$/ }, () => ({ path: "ai", namespace: "fixtures" }));
+      build.onResolve({ filter: /^(?:\.\/|\.\.\/lib\/)age-verification$/ }, () => ({ path: "age", namespace: "fixtures" }));
       build.onLoad({ filter: /.*/, namespace: "fixtures" }, ({ path }) => ({
         contents: path === "db"
           ? `export const Shop = __fixtures.Shop, Product = __fixtures.Product;
              export const ShopReview = {}, AccountDeletionRequest = {}, ACCOUNT_DELETION_TYPES = [];`
-          : `export const openai = { chat: { completions: { create: (...args) => __fixtures.create(...args) } } };`,
+          : path === "age"
+            ? `export const getAgeVerificationForRequest = async () => null;`
+            : `export const openai = { chat: { completions: { create: (...args) => __fixtures.create(...args) } } };`,
       }));
     },
   }],
