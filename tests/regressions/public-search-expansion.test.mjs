@@ -45,7 +45,8 @@ const built = await build({
           ? `export const Shop = __fixtures.Shop, Product = __fixtures.Product;
              export const ShopReview = {}, AccountDeletionRequest = {}, ACCOUNT_DELETION_TYPES = [];`
           : path === "age"
-            ? `export const getAgeVerificationForRequest = async () => null;`
+            ? `export const getAgeVerificationForRequest = async () => null;
+               export const signAgeRestrictedPhotoUrl = (url) => url;`
             : `export const openai = { chat: { completions: { create: (...args) => __fixtures.create(...args) } } };`,
       }));
     },
