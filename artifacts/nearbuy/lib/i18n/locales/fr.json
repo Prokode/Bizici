@@ -323,9 +323,9 @@
     "emptyHint": "Aucune discussion pour l'instant. Ouvrez une fiche boutique sur la carte et appuyez sur « Discuter avec le vendeur »."
   },
   "profile": {
-    "signInTitle": "Connectez-vous pour gagner du Karma",
+    "signInTitle": "Connectez-vous pour accéder à votre espace",
     "signInBody": "Confirmez les stocks, diffusez vos demandes et suivez vos boutiques préférées.",
-    "createWithBonus": "Créer un compte (10 Karma offerts)",
+    "createAccount": "Créer un compte",
     "user": "Utilisateur",
     "karmaTitle": "Karma iciBiz",
     "karmaError": "Impossible de charger votre Karma",
@@ -341,9 +341,9 @@
   "auth": {
     "back": "Retour",
     "signInTitle": "Bon retour !",
-    "signInSubtitle": "Connectez-vous pour gagner du Karma et confirmer les stocks.",
+    "signInSubtitle": "Connectez-vous pour retrouver vos boutiques et vos échanges.",
     "signUpTitle": "Créez votre compte",
-    "signUpSubtitle": "Recevez 10 points de Karma offerts à l'inscription.",
+    "signUpSubtitle": "Créez un compte pour suivre vos boutiques et échanger avec les vendeurs.",
     "verifyTitle": "Vérifiez votre e-mail",
     "verifySubtitle": "Saisissez le code envoyé à {{email}}",
     "continueGoogle": "Continuer avec Google",
@@ -423,9 +423,6 @@
     "slide3Chip": "RECHERCHE VISUELLE",
     "slide3Title": "Photographiez, trouvez l'identique",
     "slide3Body": "Une photo d'un objet suffit pour identifier des produits similaires en stock autour de vous.",
-    "slide4Chip": "COMMUNAUTÉ",
-    "slide4Title": "Confirmez les stocks, gagnez du Karma",
-    "slide4Body": "Une boutique vide ou bien achalandée ? Aidez la communauté en un tap et collectez des points.",
     "slide5Chip": "MA COURSE",
     "slide5Title": "Préparez votre course en un clin d'œil",
     "slide5Body": "Ajoutez vos articles, on les regroupe par boutique pour une virée ultra-rapide.",

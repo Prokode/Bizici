@@ -70,14 +70,6 @@ const SLIDE_DEFS: SlideDef[] = [
     iconName: "camera",
   },
   {
-    key: "karma",
-    titleKey: "onboarding.slide4Title",
-    bodyKey: "onboarding.slide4Body",
-    chipKey: "onboarding.slide4Chip",
-    visual: "icon",
-    iconName: "award",
-  },
-  {
     key: "run",
     titleKey: "onboarding.slide5Title",
     bodyKey: "onboarding.slide5Body",

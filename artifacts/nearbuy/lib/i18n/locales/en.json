@@ -323,9 +323,9 @@
     "emptyHint": "No conversations yet. Open a shop on the map and tap \"Chat with seller\"."
   },
   "profile": {
-    "signInTitle": "Sign in to earn Karma",
+    "signInTitle": "Sign in to access your account",
     "signInBody": "Confirm stock, broadcast requests, and follow your favorite shops.",
-    "createWithBonus": "Create account (10 Karma bonus)",
+    "createAccount": "Create account",
     "user": "User",
     "karmaTitle": "iciBiz Karma",
     "karmaError": "Could not load your Karma",
@@ -341,9 +341,9 @@
   "auth": {
     "back": "Back",
     "signInTitle": "Welcome back!",
-    "signInSubtitle": "Sign in to earn Karma and confirm stock.",
+    "signInSubtitle": "Sign in to find your shops and conversations.",
     "signUpTitle": "Create your account",
-    "signUpSubtitle": "Get 10 Karma points free when you sign up.",
+    "signUpSubtitle": "Create an account to follow shops and chat with sellers.",
     "verifyTitle": "Verify your email",
     "verifySubtitle": "Enter the code we sent to {{email}}",
     "continueGoogle": "Continue with Google",
@@ -423,9 +423,6 @@
     "slide3Chip": "VISUAL SEARCH",
     "slide3Title": "Snap, find the same",
     "slide3Body": "A single photo identifies similar products in stock around you.",
-    "slide4Chip": "COMMUNITY",
-    "slide4Title": "Confirm stock, earn Karma",
-    "slide4Body": "Empty shop or fully stocked? Help the community in one tap and collect points.",
     "slide5Chip": "MY RUN",
     "slide5Title": "Plan your shopping run in a glance",
     "slide5Body": "Add your items — we group them by shop for a lightning-fast outing.",

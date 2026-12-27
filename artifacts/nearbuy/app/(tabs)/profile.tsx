@@ -28,6 +28,8 @@ const API_BASE = process.env.EXPO_PUBLIC_DOMAIN
   ? `https://${process.env.EXPO_PUBLIC_DOMAIN}`
   : "";
 
+const KARMA_ENABLED = false;
+
 const KARMA_ICONS: Record<KarmaEvent["kind"], React.ComponentProps<typeof Feather>["name"]> = {
   welcome: "gift",
   stock_confirmation: "check-circle",
@@ -65,7 +67,7 @@ export default function ProfileTab() {
 
   const karmaQuery = useQuery({
     queryKey: ["karma", user?.id],
-    enabled: !!isSignedIn,
+    enabled: KARMA_ENABLED && !!isSignedIn,
     queryFn: async () => {
       const token = await getToken();
       if (!token) throw new Error("No session token");
@@ -116,7 +118,7 @@ export default function ProfileTab() {
           style={styles.createLink}
         >
           <Text style={[styles.createLinkText, { color: colors.primary }]}>
-            {t("profile.createWithBonus")}
+            {t("profile.createAccount")}
           </Text>
         </Pressable>
         <View style={{ marginTop: 24 }}>
@@ -170,91 +172,95 @@ export default function ProfileTab() {
       </View>
       <SocialEntries unreadCount={notifications.data?.unreadCount ?? 0} />
 
-      <LinearGradient
-        colors={[colors.primary, colors.primary]}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 1 }}
-        style={styles.karmaCard}
-      >
-        <View style={styles.karmaRow}>
-          <Feather name="award" size={28} color={colors.primaryForeground} />
-          <Text style={[styles.karmaLabel, { color: colors.primaryForeground }]}>{t("profile.karmaTitle")}</Text>
-        </View>
-        {karmaQuery.isLoading ? (
-          <ActivityIndicator
-            color={colors.primaryForeground}
-            size="large"
-            style={{ marginTop: 8 }}
-          />
-        ) : karmaQuery.isError ? (
-          <Text style={[styles.karmaError, { color: colors.primaryForeground }]}>
-            {t("profile.karmaError")}
-          </Text>
-        ) : (
-          <Text style={[styles.karmaValue, { color: colors.primaryForeground }]}>{points ?? 0}</Text>
-        )}
-          <Text style={[styles.karmaHint, { color: colors.primaryForeground, opacity: 0.85 }]}>
-          {t("profile.karmaHint")}
-        </Text>
-      </LinearGradient>
-
-      {events.length > 0 && (
-        <View
-          style={[
-            styles.historyCard,
-            { backgroundColor: colors.card, borderColor: colors.border },
-          ]}
-        >
-          <Text style={[styles.historyTitle, { color: colors.foreground }]}>
-            {t("profile.recentActivity")}
-          </Text>
-          {events.map((evt) => (
-            <View key={evt.id} style={styles.historyRow}>
-              <View
-                style={[
-                  styles.historyIcon,
-                  { backgroundColor: colors.muted },
-                ]}
-              >
-                <Feather
-                  name={KARMA_ICONS[evt.kind]}
-                  size={16}
-                  color={colors.primary}
-                />
-              </View>
-              <View style={{ flex: 1 }}>
-                <Text
-                  style={[
-                    styles.historyLabel,
-                    { color: colors.foreground },
-                  ]}
-                >
-                  {evt.note ?? t(`profile.karma.${evt.kind}` as const)}
-                </Text>
-                <Text
-                  style={[
-                    styles.historyMeta,
-                    { color: colors.mutedForeground },
-                  ]}
-                >
-                  {formatRelative(evt.createdAt)}
-                </Text>
-              </View>
-              <Text
-                style={[
-                  styles.historyPoints,
-                  {
-                    color:
-                      evt.points >= 0 ? colors.primary : colors.destructive,
-                  },
-                ]}
-              >
-                {evt.points >= 0 ? `+${evt.points}` : evt.points}
-              </Text>
+      {KARMA_ENABLED ? (
+        <>
+          <LinearGradient
+            colors={[colors.primary, colors.primary]}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            style={styles.karmaCard}
+          >
+            <View style={styles.karmaRow}>
+              <Feather name="award" size={28} color={colors.primaryForeground} />
+              <Text style={[styles.karmaLabel, { color: colors.primaryForeground }]}>{t("profile.karmaTitle")}</Text>
             </View>
-          ))}
-        </View>
-      )}
+            {karmaQuery.isLoading ? (
+              <ActivityIndicator
+                color={colors.primaryForeground}
+                size="large"
+                style={{ marginTop: 8 }}
+              />
+            ) : karmaQuery.isError ? (
+              <Text style={[styles.karmaError, { color: colors.primaryForeground }]}>
+                {t("profile.karmaError")}
+              </Text>
+            ) : (
+              <Text style={[styles.karmaValue, { color: colors.primaryForeground }]}>{points ?? 0}</Text>
+            )}
+            <Text style={[styles.karmaHint, { color: colors.primaryForeground, opacity: 0.85 }]}>
+              {t("profile.karmaHint")}
+            </Text>
+          </LinearGradient>
+
+          {events.length > 0 && (
+            <View
+              style={[
+                styles.historyCard,
+                { backgroundColor: colors.card, borderColor: colors.border },
+              ]}
+            >
+              <Text style={[styles.historyTitle, { color: colors.foreground }]}>
+                {t("profile.recentActivity")}
+              </Text>
+              {events.map((evt) => (
+                <View key={evt.id} style={styles.historyRow}>
+                  <View
+                    style={[
+                      styles.historyIcon,
+                      { backgroundColor: colors.muted },
+                    ]}
+                  >
+                    <Feather
+                      name={KARMA_ICONS[evt.kind]}
+                      size={16}
+                      color={colors.primary}
+                    />
+                  </View>
+                  <View style={{ flex: 1 }}>
+                    <Text
+                      style={[
+                        styles.historyLabel,
+                        { color: colors.foreground },
+                      ]}
+                    >
+                      {evt.note ?? t(`profile.karma.${evt.kind}` as const)}
+                    </Text>
+                    <Text
+                      style={[
+                        styles.historyMeta,
+                        { color: colors.mutedForeground },
+                      ]}
+                    >
+                      {formatRelative(evt.createdAt)}
+                    </Text>
+                  </View>
+                  <Text
+                    style={[
+                      styles.historyPoints,
+                      {
+                        color:
+                          evt.points >= 0 ? colors.primary : colors.destructive,
+                      },
+                    ]}
+                  >
+                    {evt.points >= 0 ? `+${evt.points}` : evt.points}
+                  </Text>
+                </View>
+              ))}
+            </View>
+          )}
+        </>
+      ) : null}
 
       <Pressable
         onPress={() => router.push("/course" as Href)}
