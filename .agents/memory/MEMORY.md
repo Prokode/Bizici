@@ -5,6 +5,6 @@
 - [Expo port collisions](expo-port-collisions.md) — a stale `EADDRINUSE` on the managed Metro port can clear after restarting its artifact workflow; verify the injected port and `/status`.
 - [Mobile request deadlines](mobile-request-deadlines.md) — short read timeouts must remain opt-in and cover token acquisition through body parsing.
 - [Client discovery redesign](client-discovery-redesign.md) — keep the full-bleed map, terracotta search bar, navy category filters, and bottom tabs.
-- [Shop catalog priority](shop-catalog-priority.md) — keep customer shop pages product-first; compress seller details and move secondary explanations below the catalog.
+- [Shop catalog priority](shop-catalog-priority.md) — use an inset rounded orange identity card, then white fulfillment/actions and an image-led product carousel.
 - [API test runner](api-test-runner.md) — isolate pure logic from workspace services so focused Node tests need no new runtime package.
 - [Karma referral direction](karma-referral-direction.md) — Karma is paused in mobile UI; a future referral reward should follow verified shop activation, with wallet payouts treated as a separate country-by-country decision.

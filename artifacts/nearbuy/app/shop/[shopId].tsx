@@ -174,27 +174,27 @@ export default function ShopDetails() {
       <Stack.Screen options={{ title: shop?.name ?? t("shopDetails.title") }} />
       <ScrollView contentContainerStyle={{ gap: 16, paddingBottom: insets.bottom + 24 }}>
         <View style={styles.shopIntro}>
-          <View style={[styles.hero, { backgroundColor: colors.primary, paddingTop: insets.top + 12 }]}>
-            <View style={styles.topBar}>
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={t("common.back")}
-                testID="shop-back"
-                onPress={() => router.canGoBack() ? router.back() : router.replace("/")}
-                style={({ pressed }) => [
-                  styles.back,
-                  {
-                    backgroundColor: colors.secondary,
-                    borderColor: colors.secondary,
-                    opacity: pressed ? 0.78 : 1,
-                  },
-                ]}
-              >
-                <Feather name="arrow-left" size={18} color={colors.secondaryForeground} />
-                <Text style={[styles.backText, { color: colors.secondaryForeground }]}>{t("common.back")}</Text>
-              </Pressable>
-              {shop && <CurrencyPreference compact showDetails={false} currencyCode={shop.currency?.code} />}
-            </View>
+          <View style={[styles.topBar, styles.topBarInset, { paddingTop: insets.top + 12 }]}>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={t("common.back")}
+              testID="shop-back"
+              onPress={() => router.canGoBack() ? router.back() : router.replace("/")}
+              style={({ pressed }) => [
+                styles.back,
+                {
+                  backgroundColor: colors.secondary,
+                  borderColor: colors.secondary,
+                  opacity: pressed ? 0.78 : 1,
+                },
+              ]}
+            >
+              <Feather name="arrow-left" size={18} color={colors.secondaryForeground} />
+              <Text style={[styles.backText, { color: colors.secondaryForeground }]}>{t("common.back")}</Text>
+            </Pressable>
+            {shop && <CurrencyPreference compact showDetails={false} currencyCode={shop.currency?.code} />}
+          </View>
+          <View style={[styles.hero, { backgroundColor: colors.primary }]}>
             {detail.isLoading ? (
               <ActivityIndicator color={colors.primaryForeground} />
             ) : detail.isError || !shop ? (
@@ -372,12 +372,13 @@ export default function ShopDetails() {
 
 const styles = StyleSheet.create({
   card: { padding: 16, borderWidth: 1, borderRadius: 18, gap: 12 },
-  shopIntro: { gap: 0 },
+  shopIntro: { gap: 12 },
   title: { fontSize: 25, lineHeight: 30, fontWeight: "800", letterSpacing: -0.4 },
   topBar: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
+  topBarInset: { paddingHorizontal: 20 },
   back: { alignSelf: "flex-start", flexDirection: "row", alignItems: "center", gap: 8, paddingVertical: 9, paddingHorizontal: 14, borderRadius: 999, borderWidth: 1 },
   backText: { fontSize: 15, fontWeight: "600" },
-  hero: { paddingHorizontal: 20, paddingBottom: 14, gap: 12, borderBottomLeftRadius: 28, borderBottomRightRadius: 28 },
+  hero: { marginHorizontal: 16, paddingHorizontal: 16, paddingVertical: 16, gap: 12, borderRadius: 28 },
   errorPanel: { borderRadius: 18, padding: 16, gap: 12 },
   identityRow: { flexDirection: "row", alignItems: "center", gap: 12 },
   identityContent: { flex: 1, minWidth: 0, gap: 4 },
