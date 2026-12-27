@@ -228,8 +228,19 @@ export function ShopCatalog({
                 accessibilityIgnoresInvertColors
               />
             ) : (
-                <View style={[styles.featuredNoPhoto, { backgroundColor: colors.secondary }]}>
-                <Feather name="package" size={36} color={colors.secondaryForeground} />
+              <View pointerEvents="none" style={[styles.featuredNoPhoto, { backgroundColor: colors.accent }]}>
+                <View style={[styles.noPhotoOrb, styles.noPhotoOrbUpper, { backgroundColor: colors.primary }]} />
+                <View style={[styles.noPhotoOrb, styles.noPhotoOrbLower, { backgroundColor: colors.brandNavy }]} />
+                <View style={styles.noPhotoContent}>
+                  <View style={[styles.noPhotoIcon, { backgroundColor: colors.card, borderColor: colors.border }]}>
+                    <Feather name="shopping-bag" size={30} color={colors.primary} />
+                  </View>
+                  <View style={[styles.noPhotoLabel, { backgroundColor: colors.card, borderColor: colors.border }]}>
+                    <Text style={[styles.noPhotoLabelText, { color: colors.accentForeground }]}>
+                      {t("catalog.noPhoto")}
+                    </Text>
+                  </View>
+                </View>
               </View>
             )}
             <LinearGradient
@@ -324,6 +335,13 @@ const styles = StyleSheet.create({
   featuredCard: { aspectRatio: 1.3, borderRadius: 24, overflow: "hidden", justifyContent: "space-between" },
   featuredImage: { ...StyleSheet.absoluteFillObject },
   featuredNoPhoto: { ...StyleSheet.absoluteFillObject, alignItems: "center", justifyContent: "center" },
+  noPhotoOrb: { position: "absolute", borderRadius: 999, opacity: 0.17 },
+  noPhotoOrbUpper: { width: 210, height: 210, top: -94, left: -42 },
+  noPhotoOrbLower: { width: 190, height: 190, bottom: -98, right: -35 },
+  noPhotoContent: { alignItems: "center", gap: 10 },
+  noPhotoIcon: { width: 68, height: 68, alignItems: "center", justifyContent: "center", borderRadius: 34, borderWidth: 1 },
+  noPhotoLabel: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: 999, borderWidth: 1 },
+  noPhotoLabelText: { fontSize: 11, fontWeight: "700" },
   featuredTopRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", padding: 14 },
   featuredBadge: { paddingHorizontal: 12, paddingVertical: 7, borderRadius: 999 },
   featuredBadgeText: { fontSize: 11, fontWeight: "800", letterSpacing: 0.5, textTransform: "uppercase" },
