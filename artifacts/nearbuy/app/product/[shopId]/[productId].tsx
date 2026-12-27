@@ -35,6 +35,7 @@ export default function ProductDetails() {
   const returnTo = `/product/${shopId}/${productId}`;
   const [ageModalOpen, setAgeModalOpen] = useState(false);
   const [reportTarget, setReportTarget] = useState<ReportTarget | null>(null);
+  const [bottomBarHeight, setBottomBarHeight] = useState(96);
   const ageQueryKey = [...getGetMyAgeVerificationQueryKey(), userId ?? "signed-out"];
   const shopQueryKey = ["public-shop", shopId, userId ?? "anonymous"];
   const ageVerification = useGetMyAgeVerification({
@@ -131,11 +132,11 @@ export default function ProductDetails() {
         <>
           <ScrollView
             showsVerticalScrollIndicator={false}
-            contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 112 }]}
+            contentContainerStyle={[styles.content, { paddingBottom: bottomBarHeight + 20 }]}
           >
             <View style={styles.photoStage}>
               {showProduct && product.photos.length ? (
-                <ProductGallery photos={product.photos} label={product.name} height={345} />
+                <ProductGallery photos={product.photos} label={product.name} height={345} showThumbnails />
               ) : (
                 <View style={[styles.photoFallback, { backgroundColor: colors.accent }]}>
                   <View style={[styles.fallbackCircle, styles.circleOne, { backgroundColor: colors.primary }]} />
@@ -254,19 +255,26 @@ export default function ProductDetails() {
           </ScrollView>
 
           {showProduct ? (
-            <View style={[styles.bottomBar, { backgroundColor: colors.background, borderColor: colors.border, paddingBottom: Math.max(insets.bottom, Platform.OS === "web" ? 34 : 12) }]}>
+            <View
+              onLayout={event => {
+                const height = event.nativeEvent.layout.height;
+                if (Math.abs(height - bottomBarHeight) > 1) setBottomBarHeight(height);
+              }}
+              style={[styles.bottomBar, { backgroundColor: colors.background, borderColor: colors.border, paddingBottom: Math.max(insets.bottom, Platform.OS === "web" ? 34 : 12) }]}
+            >
               <View style={styles.bottomPrice}>
-                <Text style={[styles.bottomCaption, muted]}>{t("productDetails.askSellerHint")}</Text>
+                <Text style={[styles.bottomCaption, muted]} numberOfLines={2}>{t("productDetails.askSellerHint")}</Text>
                 <Text style={[styles.bottomAmount, { color: colors.primary }]}>{formatPrice(product.price, shop.currency)}</Text>
               </View>
               <Button
                 title={t("productDetails.askSeller")}
-                fullWidth
-                size="lg"
+                size="sm"
+                numberOfLines={2}
                 onPress={askSeller}
                 testID="product-detail-ask-seller"
-                icon={<Feather name="message-circle" size={18} color={colors.primaryForeground} />}
+                icon={<Feather name="message-circle" size={16} color={colors.primaryForeground} />}
                 style={styles.askButton}
+                textStyle={styles.askButtonText}
               />
             </View>
           ) : null}
@@ -287,7 +295,7 @@ const styles = StyleSheet.create({
   skeletonBlock: { height: 104, borderRadius: 18, marginTop: 10 },
   centerState: { flex: 1, alignItems: "center", justifyContent: "center", padding: 28, gap: 13 },
   stateTitle: { fontSize: 18, lineHeight: 25, fontWeight: "700", textAlign: "center" },
-  photoStage: { marginHorizontal: 16, marginTop: 12, borderRadius: 24, overflow: "hidden", minHeight: 345 },
+  photoStage: { marginHorizontal: 0, marginTop: 0, minHeight: 345 },
   photoFallback: { height: 345, alignItems: "center", justifyContent: "center", gap: 12, overflow: "hidden" },
   fallbackCircle: { position: "absolute", borderRadius: 999, opacity: 0.15 },
   circleOne: { width: 220, height: 220, top: -70, left: -40 },
@@ -325,8 +333,9 @@ const styles = StyleSheet.create({
   lockedPanel: { marginHorizontal: 20, marginTop: 4, padding: 20, borderWidth: 1, borderRadius: 20, alignItems: "center", gap: 10 },
   lockIcon: { width: 48, height: 48, borderRadius: 16, alignItems: "center", justifyContent: "center" },
   bottomBar: { position: "absolute", left: 0, right: 0, bottom: 0, borderTopWidth: 1, paddingHorizontal: 18, paddingTop: 12, flexDirection: "row", alignItems: "center", gap: 12 },
-  bottomPrice: { minWidth: 90, flex: 1, gap: 2 },
+  bottomPrice: { minWidth: 0, flex: 1, gap: 2 },
   bottomCaption: { fontSize: 10, lineHeight: 14 },
   bottomAmount: { fontSize: 17, fontWeight: "800" },
-  askButton: { flex: 1.25 },
+  askButton: { width: 156, minHeight: 54, paddingHorizontal: 10, paddingVertical: 8, flexShrink: 0 },
+  askButtonText: { fontSize: 13, lineHeight: 16 },
 });
