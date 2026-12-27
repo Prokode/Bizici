@@ -234,7 +234,8 @@ export function ShopCatalog({
             )}
             <LinearGradient
               pointerEvents="none"
-              colors={["transparent", colors.overlay]}
+              colors={["transparent", "transparent", colors.overlay]}
+              locations={[0.2, 0.52, 1]}
               style={StyleSheet.absoluteFill}
             />
             <View style={styles.featuredTopRow}>
@@ -320,19 +321,19 @@ const styles = StyleSheet.create({
   sectionTitle: { fontSize: 17, fontWeight: "800" },
   featuredHeading: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   featuredRail: { gap: 12, paddingRight: 20 },
-  featuredCard: { aspectRatio: 1.22, borderRadius: 24, overflow: "hidden", justifyContent: "space-between" },
+  featuredCard: { aspectRatio: 1.3, borderRadius: 24, overflow: "hidden", justifyContent: "space-between" },
   featuredImage: { ...StyleSheet.absoluteFillObject },
   featuredNoPhoto: { ...StyleSheet.absoluteFillObject, alignItems: "center", justifyContent: "center" },
   featuredTopRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", padding: 14 },
   featuredBadge: { paddingHorizontal: 12, paddingVertical: 7, borderRadius: 999 },
   featuredBadgeText: { fontSize: 11, fontWeight: "800", letterSpacing: 0.5, textTransform: "uppercase" },
   featuredIndex: { paddingHorizontal: 9, paddingVertical: 6, borderRadius: 999, fontSize: 11, fontWeight: "700" },
-  featuredInfo: { padding: 16, gap: 5 },
+  featuredInfo: { padding: 14, gap: 4 },
   featuredBrand: { fontSize: 11, fontWeight: "700", opacity: 0.9, textTransform: "uppercase" },
-  featuredName: { fontSize: 22, lineHeight: 26, fontWeight: "800" },
+  featuredName: { fontSize: 20, lineHeight: 24, fontWeight: "800" },
   featuredBottomRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8, marginTop: 5 },
-  featuredPrice: { fontSize: 18, fontWeight: "800", flexShrink: 1 },
-  featuredAction: { minHeight: 40, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 7, paddingHorizontal: 12, borderRadius: 999 },
+  featuredPrice: { fontSize: 17, fontWeight: "800", flexShrink: 1 },
+  featuredAction: { minHeight: 36, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 7, paddingHorizontal: 11, borderRadius: 999 },
   featuredActionText: { fontSize: 12, fontWeight: "800" },
   rail: { gap: 10, paddingRight: 18 },
   card: { borderWidth: 1, borderRadius: 16, padding: 10, gap: 6, overflow: "hidden" },

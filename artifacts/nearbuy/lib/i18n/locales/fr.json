@@ -47,6 +47,7 @@
     "title": "Détails de l’établissement",
     "unavailable": "Impossible de charger les détails de cet établissement. Veuillez réessayer.",
     "rating": "{{rating}} / 5 · {{count}} avis",
+    "noReviews": "Aucun avis",
     "pickup_only": "Retrait en boutique",
     "delivery_only": "Livraison uniquement",
     "both": "Retrait et livraison",

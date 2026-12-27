@@ -205,7 +205,7 @@ export default function ShopDetails() {
             <>
               <View style={styles.identityRow}>
                 <View style={[styles.brandPhotoRing, { borderColor: colors.primaryForeground }]}>
-                  <BrandPhoto uri={shop.brandPhotoUrl} name={shop.name} size={68} style={{ borderRadius: 18 }} />
+                  <BrandPhoto uri={shop.brandPhotoUrl} name={shop.name} size={60} style={{ borderRadius: 16 }} />
                 </View>
                 <View style={styles.identityContent}>
                   <Text style={[styles.title, { color: colors.primaryForeground }]} numberOfLines={2}>{shop.name}</Text>
@@ -223,7 +223,11 @@ export default function ShopDetails() {
                 </View>
                 <View style={[styles.chip, { backgroundColor: colors.secondary }]}>
                   <Feather name="star" size={13} color={colors.secondaryForeground} />
-                  <Text style={[styles.chipText, { color: colors.secondaryForeground }]}>{t("shopDetails.rating", { rating: shop.ratingAvg.toFixed(1), count: shop.ratingCount })}</Text>
+                  <Text style={[styles.chipText, { color: colors.secondaryForeground }]}>
+                    {shop.ratingCount === 0
+                      ? t("shopDetails.noReviews")
+                      : t("shopDetails.rating", { rating: shop.ratingAvg.toFixed(1), count: shop.ratingCount })}
+                  </Text>
                 </View>
               </View>
               {!!shop.fulfillment && (
@@ -255,11 +259,14 @@ export default function ShopDetails() {
                 })}
                 style={({ pressed }) => [
                   styles.reportShop,
-                  { backgroundColor: colors.secondary, opacity: pressed ? 0.78 : 1 },
+                  {
+                    borderColor: colors.primaryForeground,
+                    opacity: pressed ? 0.72 : 0.88,
+                  },
                 ]}
               >
                 <Feather name="flag" size={15} color={colors.secondaryForeground} />
-                <Text style={{ color: colors.secondaryForeground, fontSize: 13, fontWeight: "700" }}>
+                <Text style={{ color: colors.primaryForeground, fontSize: 12, fontWeight: "600" }}>
                   {t("reports.reportShop")}
                 </Text>
               </Pressable>
@@ -360,24 +367,24 @@ export default function ShopDetails() {
 
 const styles = StyleSheet.create({
   card: { padding: 16, borderWidth: 1, borderRadius: 18, gap: 12 },
-  title: { fontSize: 28, fontWeight: "800", letterSpacing: -0.5 },
+  title: { fontSize: 25, lineHeight: 30, fontWeight: "800", letterSpacing: -0.4 },
   topBar: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   back: { alignSelf: "flex-start", flexDirection: "row", alignItems: "center", gap: 8, paddingVertical: 9, paddingHorizontal: 14, borderRadius: 999, borderWidth: 1 },
   backText: { fontSize: 15, fontWeight: "600" },
-  hero: { paddingHorizontal: 20, paddingBottom: 22, gap: 16, borderBottomLeftRadius: 28, borderBottomRightRadius: 28 },
+  hero: { paddingHorizontal: 20, paddingBottom: 16, gap: 12, borderBottomLeftRadius: 28, borderBottomRightRadius: 28 },
   errorPanel: { borderRadius: 18, padding: 16, gap: 12 },
   identityRow: { flexDirection: "row", alignItems: "center", gap: 12 },
-  identityContent: { flex: 1, minWidth: 0, gap: 7 },
-  brandPhotoRing: { borderRadius: 22, borderWidth: 2, padding: 3 },
+  identityContent: { flex: 1, minWidth: 0, gap: 4 },
+  brandPhotoRing: { borderRadius: 20, borderWidth: 2, padding: 3 },
   chips: { flexDirection: "row", flexWrap: "wrap", gap: 6 },
   chip: { flexDirection: "row", alignItems: "center", gap: 5, paddingVertical: 5, paddingHorizontal: 8, borderRadius: 999 },
-  chipText: { fontSize: 12, fontWeight: "600" },
+  chipText: { fontSize: 13, fontWeight: "600" },
   dot: { width: 7, height: 7, borderRadius: 4 },
   infoRow: { flexDirection: "row", alignItems: "center", gap: 8 },
-  infoText: { fontSize: 14, flex: 1, lineHeight: 20 },
+  infoText: { fontSize: 15, flex: 1, lineHeight: 20 },
   heroSubtext: { fontSize: 13, lineHeight: 18, opacity: 0.92 },
   actions: { flexDirection: "row", gap: 8, marginTop: 1 },
-  reportShop: { minHeight: 44, alignSelf: "flex-start", flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 13, borderRadius: 999 },
+  reportShop: { minHeight: 40, alignSelf: "flex-start", flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 13, borderRadius: 999, borderWidth: 1 },
   socialSection: { gap: 8 },
   socialCaption: { fontSize: 13, fontWeight: "700" },
   socialLinks: { flexDirection: "row", flexWrap: "wrap", gap: 8 },

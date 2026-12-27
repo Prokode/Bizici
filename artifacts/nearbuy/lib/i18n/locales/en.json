@@ -47,6 +47,7 @@
     "title": "Business details",
     "unavailable": "Business details could not be loaded. Please try again.",
     "rating": "{{rating}} / 5 · {{count}} reviews",
+    "noReviews": "No reviews yet",
     "pickup_only": "Pickup at the shop",
     "delivery_only": "Delivery only",
     "both": "Pickup and delivery",
