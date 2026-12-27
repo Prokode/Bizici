@@ -173,67 +173,71 @@ export default function ShopDetails() {
     <View style={{ flex: 1, backgroundColor: colors.background }}>
       <Stack.Screen options={{ title: shop?.name ?? t("shopDetails.title") }} />
       <ScrollView contentContainerStyle={{ gap: 16, paddingBottom: insets.bottom + 24 }}>
-        <View style={[styles.hero, { backgroundColor: colors.primary, paddingTop: insets.top + 12 }]}>
-          <View style={styles.topBar}>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={t("common.back")}
-              testID="shop-back"
-              onPress={() => router.canGoBack() ? router.back() : router.replace("/")}
-              style={({ pressed }) => [
-                styles.back,
-                {
-                  backgroundColor: colors.secondary,
-                  borderColor: colors.secondary,
-                  opacity: pressed ? 0.78 : 1,
-                },
-              ]}
-            >
-              <Feather name="arrow-left" size={18} color={colors.secondaryForeground} />
-              <Text style={[styles.backText, { color: colors.secondaryForeground }]}>{t("common.back")}</Text>
-            </Pressable>
-            {shop && <CurrencyPreference compact showDetails={false} currencyCode={shop.currency?.code} />}
-          </View>
-          {detail.isLoading ? (
-            <ActivityIndicator color={colors.primaryForeground} />
-          ) : detail.isError || !shop ? (
-            <View style={[styles.errorPanel, { backgroundColor: colors.card }]}>
-              <Text style={text}>{t("shopDetails.unavailable")}</Text>
-              <Button title={t("common.retry")} onPress={() => detail.refetch()} />
+        <View style={styles.shopIntro}>
+          <View style={[styles.hero, { backgroundColor: colors.primary, paddingTop: insets.top + 12 }]}>
+            <View style={styles.topBar}>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={t("common.back")}
+                testID="shop-back"
+                onPress={() => router.canGoBack() ? router.back() : router.replace("/")}
+                style={({ pressed }) => [
+                  styles.back,
+                  {
+                    backgroundColor: colors.secondary,
+                    borderColor: colors.secondary,
+                    opacity: pressed ? 0.78 : 1,
+                  },
+                ]}
+              >
+                <Feather name="arrow-left" size={18} color={colors.secondaryForeground} />
+                <Text style={[styles.backText, { color: colors.secondaryForeground }]}>{t("common.back")}</Text>
+              </Pressable>
+              {shop && <CurrencyPreference compact showDetails={false} currencyCode={shop.currency?.code} />}
             </View>
-          ) : (
-            <>
+            {detail.isLoading ? (
+              <ActivityIndicator color={colors.primaryForeground} />
+            ) : detail.isError || !shop ? (
+              <View style={[styles.errorPanel, { backgroundColor: colors.card }]}>
+                <Text style={text}>{t("shopDetails.unavailable")}</Text>
+                <Button title={t("common.retry")} onPress={() => detail.refetch()} />
+              </View>
+            ) : (
               <View style={styles.identityRow}>
                 <View style={[styles.brandPhotoRing, { borderColor: colors.primaryForeground }]}>
                   <BrandPhoto uri={shop.brandPhotoUrl} name={shop.name} size={60} style={{ borderRadius: 16 }} />
                 </View>
                 <View style={styles.identityContent}>
                   <Text style={[styles.title, { color: colors.primaryForeground }]} numberOfLines={2}>{shop.name}</Text>
-                  {!!(shop.marketName || shop.stallInfo) && (
-                    <Text style={[styles.heroSubtext, { color: colors.primaryForeground }]} numberOfLines={2}>
-                      {[shop.marketName, shop.stallInfo].filter(Boolean).join(" · ")}
-                    </Text>
-                  )}
+                  <View style={styles.chips}>
+                    <View style={[styles.chip, { backgroundColor: colors.secondary }]}>
+                      <View style={[styles.dot, { backgroundColor: shop.isOpen ? colors.success : colors.mutedForeground }]} />
+                      <Text style={[styles.chipText, { color: colors.secondaryForeground }]}>{t(shop.isOpen ? "shop.openNow" : "shop.closed")}</Text>
+                    </View>
+                    <View style={[styles.chip, { backgroundColor: colors.secondary }]}>
+                      <Feather name="star" size={13} color={colors.secondaryForeground} />
+                      <Text style={[styles.chipText, { color: colors.secondaryForeground }]}>
+                        {shop.ratingCount === 0
+                          ? t("shopDetails.noReviews")
+                          : t("shopDetails.rating", { rating: shop.ratingAvg.toFixed(1), count: shop.ratingCount })}
+                      </Text>
+                    </View>
+                  </View>
                 </View>
               </View>
-              <View style={styles.chips}>
-                <View style={[styles.chip, { backgroundColor: colors.secondary }]}>
-                  <View style={[styles.dot, { backgroundColor: shop.isOpen ? colors.success : colors.mutedForeground }]} />
-                  <Text style={[styles.chipText, { color: colors.secondaryForeground }]}>{t(shop.isOpen ? "shop.openNow" : "shop.closed")}</Text>
-                </View>
-                <View style={[styles.chip, { backgroundColor: colors.secondary }]}>
-                  <Feather name="star" size={13} color={colors.secondaryForeground} />
-                  <Text style={[styles.chipText, { color: colors.secondaryForeground }]}>
-                    {shop.ratingCount === 0
-                      ? t("shopDetails.noReviews")
-                      : t("shopDetails.rating", { rating: shop.ratingAvg.toFixed(1), count: shop.ratingCount })}
-                  </Text>
-                </View>
-              </View>
+            )}
+          </View>
+          {!!shop && !detail.isError && (
+            <View style={styles.contactPanel}>
+              {!!(shop.marketName || shop.stallInfo) && (
+                <Text style={[styles.heroSubtext, { color: colors.mutedForeground }]} numberOfLines={2}>
+                  {[shop.marketName, shop.stallInfo].filter(Boolean).join(" · ")}
+                </Text>
+              )}
               {!!shop.fulfillment && (
                 <View style={styles.infoRow}>
-                  <Feather name="truck" size={15} color={colors.primaryForeground} />
-                  <Text style={[styles.infoText, { color: colors.primaryForeground }]} numberOfLines={2}>
+                  <Feather name="truck" size={15} color={colors.primary} />
+                  <Text style={[styles.infoText, { color: colors.foreground }]} numberOfLines={2}>
                     {t(`shopDetails.${shop.fulfillment}`)}
                     {shop.fulfillment !== "pickup_only" && shop.deliveryRadiusKm != null ? ` · ${t("shopDetails.deliveryRadius", { km: shop.deliveryRadiusKm })}` : ""}
                   </Text>
@@ -260,19 +264,20 @@ export default function ShopDetails() {
                 style={({ pressed }) => [
                   styles.reportShop,
                   {
-                    borderColor: colors.primaryForeground,
-                    opacity: pressed ? 0.72 : 0.88,
+                    backgroundColor: colors.accent,
+                    borderColor: colors.border,
+                    opacity: pressed ? 0.76 : 1,
                   },
                 ]}
               >
-                <Feather name="flag" size={15} color={colors.secondaryForeground} />
-                <Text style={{ color: colors.primaryForeground, fontSize: 12, fontWeight: "600" }}>
+                <Feather name="flag" size={15} color={colors.accentForeground} />
+                <Text style={{ color: colors.accentForeground, fontSize: 12, fontWeight: "600" }}>
                   {t("reports.reportShop")}
                 </Text>
               </Pressable>
               {socialLinks.length > 0 && (
                 <View style={styles.socialSection}>
-                  <Text style={[styles.socialCaption, { color: colors.primaryForeground }]}>{t("shopSocial.follow")}</Text>
+                  <Text style={[styles.socialCaption, { color: colors.foreground }]}>{t("shopSocial.follow")}</Text>
                   <View style={styles.socialLinks}>
                     {socialLinks.map(({ network, url }) => (
                       <Pressable
@@ -293,7 +298,7 @@ export default function ShopDetails() {
                   </View>
                 </View>
               )}
-            </>
+            </View>
           )}
         </View>
         {!!shop && !detail.isError && (
@@ -367,11 +372,12 @@ export default function ShopDetails() {
 
 const styles = StyleSheet.create({
   card: { padding: 16, borderWidth: 1, borderRadius: 18, gap: 12 },
+  shopIntro: { gap: 0 },
   title: { fontSize: 25, lineHeight: 30, fontWeight: "800", letterSpacing: -0.4 },
   topBar: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   back: { alignSelf: "flex-start", flexDirection: "row", alignItems: "center", gap: 8, paddingVertical: 9, paddingHorizontal: 14, borderRadius: 999, borderWidth: 1 },
   backText: { fontSize: 15, fontWeight: "600" },
-  hero: { paddingHorizontal: 20, paddingBottom: 16, gap: 12, borderBottomLeftRadius: 28, borderBottomRightRadius: 28 },
+  hero: { paddingHorizontal: 20, paddingBottom: 14, gap: 12, borderBottomLeftRadius: 28, borderBottomRightRadius: 28 },
   errorPanel: { borderRadius: 18, padding: 16, gap: 12 },
   identityRow: { flexDirection: "row", alignItems: "center", gap: 12 },
   identityContent: { flex: 1, minWidth: 0, gap: 4 },
@@ -384,6 +390,7 @@ const styles = StyleSheet.create({
   infoText: { fontSize: 15, flex: 1, lineHeight: 20 },
   heroSubtext: { fontSize: 13, lineHeight: 18, opacity: 0.92 },
   actions: { flexDirection: "row", gap: 8, marginTop: 1 },
+  contactPanel: { gap: 12, paddingHorizontal: 20, paddingTop: 14, paddingBottom: 2 },
   reportShop: { minHeight: 40, alignSelf: "flex-start", flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 13, borderRadius: 999, borderWidth: 1 },
   socialSection: { gap: 8 },
   socialCaption: { fontSize: 13, fontWeight: "700" },
