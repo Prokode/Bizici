@@ -73,7 +73,7 @@ for (const route of ["dashboard", "summary"]) {
       return {};
     });
     let result: any;
-    await shopsController[route]({ params: { shopId: "507f1f77bcf86cd799439011" } }, {
+    await shopsController[route]({ params: { shopId: "000000000000000000000001" } }, {
       json: (data: any) => { result = data; },
     });
     assert.equal(result.activeRequestsCount, 4);
@@ -99,7 +99,7 @@ test("API rejects product-only service creation instead of silently converting t
   let status = 200;
   let response: any;
   const res = { status: (code: number) => { status = code; return res; }, json: (body: any) => { response = body; } };
-  await servicesController.create({ params: { shopId: "507f1f77bcf86cd799439011" }, body: { title: "Repair", pricingType: "fixed" } }, res);
+  await servicesController.create({ params: { shopId: "000000000000000000000001" }, body: { title: "Repair", pricingType: "fixed" } }, res);
   assert.equal(status, 403);
   assert.match(response.error, /shop type/);
   assert.equal(writes, 0);

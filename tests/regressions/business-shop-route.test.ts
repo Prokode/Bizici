@@ -3,8 +3,8 @@ import { test } from "node:test";
 import { readFileSync } from "node:fs";
 import { normalizeShopId, resolveShopId } from "../../artifacts/nearbuy-business/lib/shopRoute";
 
-const first = "507f1f77bcf86cd799439011";
-const second = "507f1f77bcf86cd799439012";
+const first = "000000000000000000000001";
+const second = "000000000000000000000002";
 
 test("new tabs retain the parent shop even when local params are empty", () => {
   assert.equal(resolveShopId(undefined, first), first);

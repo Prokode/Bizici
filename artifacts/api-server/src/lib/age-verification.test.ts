@@ -24,20 +24,21 @@ test("rejects malformed and future declared birth dates", () => {
 
 test("age-restricted photo access tokens are signed and expire", () => {
   const previousSecret = process.env.SESSION_SECRET;
+  const photoId = "000000000000000000000001";
   process.env.SESSION_SECRET = "test-only-session-secret";
   try {
-    const token = createAgePhotoAccessToken("507f1f77bcf86cd799439011", 1_000);
+    const token = createAgePhotoAccessToken(photoId, 1_000);
     assert.equal(
-      verifyAgePhotoAccessToken("507f1f77bcf86cd799439011", token, 1_001),
+      verifyAgePhotoAccessToken(photoId, token, 1_001),
       true,
     );
     assert.equal(
-      verifyAgePhotoAccessToken("507f1f77bcf86cd799439012", token, 1_001),
+      verifyAgePhotoAccessToken("000000000000000000000002", token, 1_001),
       false,
     );
     assert.equal(
       verifyAgePhotoAccessToken(
-        "507f1f77bcf86cd799439011",
+        photoId,
         token,
         1_001 + AGE_PHOTO_ACCESS_TTL_MS,
       ),
