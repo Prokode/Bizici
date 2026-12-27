@@ -3,7 +3,7 @@ import { Types } from "mongoose";
 import { Product, Category, Shop } from "@workspace/db";
 import { serializeProduct } from "../lib/serialize";
 import { analyzeProductPhoto } from "../lib/openai";
-import { validProductPhotos } from "../lib/productPhotos";
+import { hasAtLeastOneProductPhoto, validProductPhotos } from "../lib/productPhotos";
 
 function toObjectIds(ids: unknown): Types.ObjectId[] {
   if (!Array.isArray(ids)) return [];
@@ -34,6 +34,10 @@ export const productsController = {
       res.status(400).json({ error: "Product photos must be uploaded first; local device paths cannot be saved" });
       return;
     }
+    if (!hasAtLeastOneProductPhoto(body)) {
+      res.status(400).json({ error: "At least one product photo is required" });
+      return;
+    }
     if (!body.name) {
       res.status(400).json({ error: "name required" });
       return;
@@ -59,9 +63,10 @@ export const productsController = {
 
     const photos: string[] = Array.isArray(body.photos)
       ? body.photos.filter((p: unknown) => typeof p === "string")
-      : typeof body.imageUrl === "string"
-        ? [body.imageUrl]
-        : [];
+      : [];
+    if (photos.length === 0 && typeof body.imageUrl === "string") {
+      photos.push(body.imageUrl);
+    }
 
     const shopDoc = await Shop.findById(req.params.shopId)
       .select("sellerId")

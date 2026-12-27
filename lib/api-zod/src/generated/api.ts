@@ -1451,55 +1451,61 @@ export const CreateProductParams = zod.object({
 })
 
 
-export const createProductBodyPriceMin = 0;
 
-export const createProductBodyQuantityMin = 0;
 
-export const createProductBodyDimensionOneHeightMin = 0;
+export const createProductBodyThreePriceMin = 0;
 
-export const createProductBodyDimensionOneLengthMin = 0;
+export const createProductBodyThreeQuantityMin = 0;
 
-export const createProductBodyDimensionOneWidthMin = 0;
+export const createProductBodyThreeDimensionOneHeightMin = 0;
 
-export const createProductBodyVariationsItemPriceMin = 0;
+export const createProductBodyThreeDimensionOneLengthMin = 0;
 
-export const createProductBodyVariationsItemQuantityMin = 0;
+export const createProductBodyThreeDimensionOneWidthMin = 0;
 
-export const createProductBodyVariationsItemDimensionOneHeightMin = 0;
+export const createProductBodyThreeVariationsItemPriceMin = 0;
 
-export const createProductBodyVariationsItemDimensionOneLengthMin = 0;
+export const createProductBodyThreeVariationsItemQuantityMin = 0;
 
-export const createProductBodyVariationsItemDimensionOneWidthMin = 0;
+export const createProductBodyThreeVariationsItemDimensionOneHeightMin = 0;
 
-export const createProductBodyAgeRestrictedDefault = false;
+export const createProductBodyThreeVariationsItemDimensionOneLengthMin = 0;
 
-export const CreateProductBody = zod.object({
+export const createProductBodyThreeVariationsItemDimensionOneWidthMin = 0;
+
+export const createProductBodyThreeAgeRestrictedDefault = false;
+
+export const CreateProductBody = zod.union([zod.object({
+  "photos": zod.array(zod.string()).min(1)
+}),zod.object({
+  "imageUrl": zod.string().url().min(1)
+})]).and(zod.object({
   "name": zod.string().min(1),
   "brand": zod.string().nullish(),
   "description": zod.string().nullish(),
-  "price": zod.number().min(createProductBodyPriceMin).optional(),
-  "quantity": zod.number().min(createProductBodyQuantityMin).optional(),
+  "price": zod.number().min(createProductBodyThreePriceMin).optional(),
+  "quantity": zod.number().min(createProductBodyThreeQuantityMin).optional(),
   "colors": zod.array(zod.string()).optional(),
   "photos": zod.array(zod.string()).optional(),
   "sizes": zod.array(zod.string()).optional(),
   "categoryIds": zod.array(zod.string()).optional(),
   "weight": zod.number().nullish(),
   "dimension": zod.union([zod.object({
-  "height": zod.number().min(createProductBodyDimensionOneHeightMin),
-  "length": zod.number().min(createProductBodyDimensionOneLengthMin),
-  "width": zod.number().min(createProductBodyDimensionOneWidthMin)
+  "height": zod.number().min(createProductBodyThreeDimensionOneHeightMin),
+  "length": zod.number().min(createProductBodyThreeDimensionOneLengthMin),
+  "width": zod.number().min(createProductBodyThreeDimensionOneWidthMin)
 }),zod.null()]).optional(),
   "variations": zod.array(zod.object({
   "id": zod.string().nullish(),
   "sku": zod.string(),
-  "price": zod.number().min(createProductBodyVariationsItemPriceMin),
-  "quantity": zod.number().min(createProductBodyVariationsItemQuantityMin),
+  "price": zod.number().min(createProductBodyThreeVariationsItemPriceMin),
+  "quantity": zod.number().min(createProductBodyThreeVariationsItemQuantityMin),
   "colors": zod.array(zod.string()),
   "photos": zod.array(zod.string()),
   "dimension": zod.union([zod.object({
-  "height": zod.number().min(createProductBodyVariationsItemDimensionOneHeightMin),
-  "length": zod.number().min(createProductBodyVariationsItemDimensionOneLengthMin),
-  "width": zod.number().min(createProductBodyVariationsItemDimensionOneWidthMin)
+  "height": zod.number().min(createProductBodyThreeVariationsItemDimensionOneHeightMin),
+  "length": zod.number().min(createProductBodyThreeVariationsItemDimensionOneLengthMin),
+  "width": zod.number().min(createProductBodyThreeVariationsItemDimensionOneWidthMin)
 }),zod.null()]).optional()
 })).optional(),
   "tags": zod.array(zod.string()).optional(),
@@ -1507,8 +1513,8 @@ export const CreateProductBody = zod.object({
   "category": zod.string().nullish(),
   "stockStatus": zod.enum(['in_stock', 'out_of_stock']).optional(),
   "applyDiscount": zod.boolean().optional(),
-  "ageRestricted": zod.boolean().default(createProductBodyAgeRestrictedDefault)
-})
+  "ageRestricted": zod.boolean().default(createProductBodyThreeAgeRestrictedDefault)
+}))
 
 export const createProductResponseDimensionOneHeightMin = 0;
 

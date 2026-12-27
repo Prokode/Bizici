@@ -211,6 +211,7 @@
     "manualEntry": "Saisie manuelle",
     "manualEntryDesc": "Saisissez vous-même les informations.",
     "addPhoto": "Ajouter une photo",
+    "photoRequired": "Ajoutez au moins une photo du produit pour l’enregistrer.",
     "analyzing": "L'IA analyse la première photo…",
     "productName": "Nom du produit *",
     "productNamePlaceholder": "ex. Bananes mûres",

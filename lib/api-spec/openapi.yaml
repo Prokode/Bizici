@@ -2230,6 +2230,16 @@ components:
           enum: [in_stock, out_of_stock]
         applyDiscount: { type: boolean }
         ageRestricted: { type: boolean, default: false }
+      anyOf:
+        - required: [photos]
+          properties:
+            photos:
+              type: array
+              minItems: 1
+              items: { type: string }
+        - required: [imageUrl]
+          properties:
+            imageUrl: { type: string, minLength: 1, format: uri }
       required: [name]
 
     ProductUpdateInput:

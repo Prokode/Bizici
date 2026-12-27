@@ -6,5 +6,6 @@
 - [Mobile request deadlines](mobile-request-deadlines.md) — short read timeouts must remain opt-in and cover token acquisition through body parsing.
 - [Client discovery redesign](client-discovery-redesign.md) — keep the full-bleed map, terracotta search bar, navy category filters, and bottom tabs.
 - [Shop catalog priority](shop-catalog-priority.md) — use an inset rounded orange identity card, then white fulfillment/actions and an image-led product carousel.
+- [Required product photos](product-photo-required.md) — new seller products need at least one uploaded photo; preserve photo-less legacy records.
 - [API test runner](api-test-runner.md) — isolate pure logic from workspace services so focused Node tests need no new runtime package.
 - [Karma referral direction](karma-referral-direction.md) — Karma is paused in mobile UI; a future referral reward should follow verified shop activation, with wallet payouts treated as a separate country-by-country decision.

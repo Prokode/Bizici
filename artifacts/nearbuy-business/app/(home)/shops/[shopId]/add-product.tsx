@@ -157,6 +157,7 @@ export default function AddProductScreen() {
       Alert.alert(t("common.error"), message);
     };
     if (!shopId) { fail(t("addProduct.missingShop")); return; }
+    if (!isEdit && photos.length === 0) { fail(t("addProduct.photoRequired")); return; }
     const priceCents = priceStr.trim() ? Math.round(Number(priceStr.replace(",", ".")) * 100) : 0;
     const quantity = quantityStr.trim() ? Number(quantityStr) : 1;
     if (!name.trim() || !Number.isSafeInteger(priceCents) || priceCents < 0 ||
@@ -416,8 +417,16 @@ export default function AddProductScreen() {
         onPress={handleAddPhoto}
         disabled={isSaving}
         testID="add-product-photo"
-        style={{ marginBottom: 16 }}
+        style={{ marginBottom: !isEdit && photos.length === 0 ? 4 : 16 }}
       />
+      {!isEdit && photos.length === 0 && (
+        <View style={styles.photoRequiredNotice}>
+          <Feather name="info" size={15} color={colors.primary} />
+          <Text style={{ color: colors.mutedForeground, flex: 1, fontSize: 13, lineHeight: 18 }}>
+            {t("addProduct.photoRequired")}
+          </Text>
+        </View>
+      )}
 
       <Input label={t("addProduct.productName")} placeholder={t("addProduct.productNamePlaceholder")} value={name} onChangeText={setName} />
       <Input label={t("addProduct.brand")} placeholder={t("addProduct.brandPlaceholder")} value={brand} onChangeText={setBrand} />
@@ -474,7 +483,7 @@ export default function AddProductScreen() {
         title={isUploading ? t("addProduct.uploading") : isEdit ? t("addProduct.update") : t("addProduct.save")}
         testID="save-product"
         size="lg"
-        disabled={!name.trim() || analyzePhoto.isPending || isSaving}
+        disabled={!name.trim() || (!isEdit && photos.length === 0) || analyzePhoto.isPending || isSaving}
         loading={isSaving}
         onPress={handleSave}
         style={{ marginTop: 24 }}
@@ -508,6 +517,7 @@ const styles = StyleSheet.create({
   optionTitle: { fontSize: 18, marginBottom: 4 },
   optionDesc: { fontSize: 14 },
   formContent: { padding: 24, flexGrow: 1 },
+  photoRequiredNotice: { flexDirection: "row", alignItems: "flex-start", gap: 8, marginBottom: 16 },
   photoChip: { position: "relative", overflow: "visible" },
   photoImage: { width: 120, height: 120 },
   photoRemove: {

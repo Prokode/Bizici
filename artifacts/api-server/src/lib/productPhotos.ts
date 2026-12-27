@@ -39,3 +39,10 @@ export function validProductPhotos(body: { photos?: unknown; imageUrl?: unknown 
       (!Array.isArray(body.photos) || !body.photos.every(isRemoteProductPhoto))) return false;
   return body.imageUrl == null || isRemoteProductPhoto(body.imageUrl);
 }
+
+export function hasAtLeastOneProductPhoto(body: { photos?: unknown; imageUrl?: unknown }): boolean {
+  return (
+    (Array.isArray(body.photos) && body.photos.some(isRemoteProductPhoto)) ||
+    isRemoteProductPhoto(body.imageUrl)
+  );
+}

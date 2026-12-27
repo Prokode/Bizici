@@ -67,8 +67,9 @@ test("shop details place a compact currency picker beside back and products befo
   const catalogIndex = code.indexOf("<ShopCatalog");
   assert.ok(code.includes("identityRow:"));
   assert.ok(!code.includes("heroBand:"));
-  assert.match(code, /<View style=\{styles\.topBar\}>[\s\S]*<CurrencyPreference compact showDetails=\{false\} currencyCode=\{shop\.currency\?\.code\} \/>/);
+  assert.match(code, /<View style=\{\[styles\.topBar, styles\.topBarInset,[\s\S]*<CurrencyPreference compact showDetails=\{false\} currencyCode=\{shop\.currency\?\.code\} \/>/);
   assert.match(code, /topBar: \{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" \}/);
+  assert.match(code, /hero: \{ marginHorizontal: 16,[^}]*borderRadius: 28 \}/);
   assert.ok(catalogIndex > code.indexOf("<CurrencyPreference compact"));
   assert.ok(catalogIndex < code.indexOf("<CurrencyConversionNote />"));
   assert.ok(catalogIndex < code.indexOf("{hasServices &&"));

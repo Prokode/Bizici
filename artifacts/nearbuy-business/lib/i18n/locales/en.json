@@ -211,6 +211,7 @@
     "manualEntry": "Manual entry",
     "manualEntryDesc": "Type in the product details yourself.",
     "addPhoto": "Add a photo",
+    "photoRequired": "Add at least one product photo before saving.",
     "analyzing": "AI is analyzing the first photo…",
     "productName": "Product name *",
     "productNamePlaceholder": "e.g. Ripe Bananas",

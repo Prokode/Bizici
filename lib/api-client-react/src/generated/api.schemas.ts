@@ -915,7 +915,10 @@ export const ProductCreateInputStockStatus = {
   out_of_stock: 'out_of_stock',
 } as const;
 
-export interface ProductCreateInput {
+export type ProductCreateInput = ({
+  /** @minItems 1 */
+  photos: string[];
+} & {
   /** @minLength 1 */
   name: string;
   brand?: string | null;
@@ -937,7 +940,32 @@ export interface ProductCreateInput {
   stockStatus?: ProductCreateInputStockStatus;
   applyDiscount?: boolean;
   ageRestricted?: boolean;
-}
+}) | ({
+  /** @minLength 1 */
+  imageUrl: string;
+} & {
+  /** @minLength 1 */
+  name: string;
+  brand?: string | null;
+  description?: string | null;
+  /** @minimum 0 */
+  price?: number;
+  /** @minimum 0 */
+  quantity?: number;
+  colors?: string[];
+  photos?: string[];
+  sizes?: string[];
+  categoryIds?: string[];
+  weight?: number | null;
+  dimension?: Dimension | null;
+  variations?: ProductVariation[];
+  tags?: string[];
+  imageUrl?: string | null;
+  category?: string | null;
+  stockStatus?: ProductCreateInputStockStatus;
+  applyDiscount?: boolean;
+  ageRestricted?: boolean;
+});
 
 export type ProductUpdateInputStockStatus = typeof ProductUpdateInputStockStatus[keyof typeof ProductUpdateInputStockStatus];
 
