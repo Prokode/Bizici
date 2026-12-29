@@ -33,6 +33,7 @@ import { Card } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { HeaderSummary } from "@/components/HeaderSummary";
+import { PaginationControls } from "@/components/PaginationControls";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import * as Haptics from "expo-haptics";
 import { formatShopPrice } from "@/lib/currency";
@@ -64,6 +65,7 @@ export default function InventoryScreen() {
   const [deleteErrorId, setDeleteErrorId] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategoryId, setSelectedCategoryId] = useState<string | null>(null);
+  const [page, setPage] = useState(1);
   const noCategoryId = "__no_category__";
 
   const categories = useMemo(() => {
@@ -113,6 +115,9 @@ export default function InventoryScreen() {
       return searchableText.includes(normalizedQuery);
     });
   }, [products, searchQuery, selectedCategoryId]);
+  const totalPages = Math.max(1, Math.ceil(visibleProducts.length / 10));
+  const currentPage = Math.min(page, totalPages);
+  const pageProducts = visibleProducts.slice((currentPage - 1) * 10, currentPage * 10);
 
   const handleEdit = (id: string) => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
@@ -304,7 +309,10 @@ export default function InventoryScreen() {
             testID="inventory-search"
             accessibilityLabel={t("inventory.searchPlaceholder")}
             value={searchQuery}
-            onChangeText={setSearchQuery}
+            onChangeText={(value) => {
+              setSearchQuery(value);
+              setPage(1);
+            }}
             placeholder={t("inventory.searchPlaceholder")}
             placeholderTextColor={colors.mutedForeground}
             returnKeyType="search"
@@ -316,7 +324,10 @@ export default function InventoryScreen() {
               testID="inventory-clear-search"
               accessibilityRole="button"
               accessibilityLabel={t("inventory.clearSearch")}
-              onPress={() => setSearchQuery("")}
+              onPress={() => {
+                setSearchQuery("");
+                setPage(1);
+              }}
               style={styles.clearSearch}
             >
               <Feather name="x-circle" size={17} color={colors.mutedForeground} />
@@ -333,7 +344,10 @@ export default function InventoryScreen() {
             testID="inventory-category-all"
             accessibilityRole="button"
             accessibilityState={{ selected: selectedCategoryId === null }}
-            onPress={() => setSelectedCategoryId(null)}
+            onPress={() => {
+              setSelectedCategoryId(null);
+              setPage(1);
+            }}
             style={[
               styles.categoryChip,
               {
@@ -354,7 +368,10 @@ export default function InventoryScreen() {
                 testID={`inventory-category-${category.id}`}
                 accessibilityRole="button"
                 accessibilityState={{ selected }}
-                onPress={() => setSelectedCategoryId(selected ? null : category.id)}
+                onPress={() => {
+                  setSelectedCategoryId(selected ? null : category.id);
+                  setPage(1);
+                }}
                 style={[
                   styles.categoryChip,
                   {
@@ -372,7 +389,7 @@ export default function InventoryScreen() {
         </ScrollView>
       </View>
       <FlatList
-        data={visibleProducts}
+        data={pageProducts}
         keyExtractor={(item) => item.id}
         renderItem={renderItem}
         extraData={`${deletingId}:${deleteErrorId}`}
@@ -391,6 +408,14 @@ export default function InventoryScreen() {
               {products?.length ? t("inventory.noMatchesHint") : t("inventory.emptyHint")}
             </Text>
           </View>
+        }
+        ListFooterComponent={
+          <PaginationControls
+            page={currentPage}
+            totalPages={totalPages}
+            onPageChange={setPage}
+            testID="inventory-pagination"
+          />
         }
         refreshControl={<RefreshControl refreshing={isRefetching} onRefresh={refetch} tintColor={colors.primary} />}
         keyboardShouldPersistTaps="handled"

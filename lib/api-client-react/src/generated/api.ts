@@ -26,6 +26,8 @@ import type {
   AnalyzePhotoInput,
   Basket,
   BasketItemInput,
+  BrandCreateInput,
+  BrandOption,
   BroadcastRequest,
   CatalogLikeInput,
   CatalogLikeList,
@@ -60,6 +62,7 @@ import type {
   KycStatusResponse,
   KycSubmitBody,
   ListAdminCatalogReportsParams,
+  ListBrandsParams,
   ListCategoriesParams,
   ListCitiesParams,
   ListConversationMessages200,
@@ -1352,6 +1355,90 @@ export function useSearchPublicProducts<TData = Awaited<ReturnType<typeof search
  ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
 
   const queryOptions = getSearchPublicProductsQueryOptions(params,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getListBrandsUrl = (params?: ListBrandsParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : value.toString())
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/public/brands?${stringifiedParams}` : `/api/public/brands`
+}
+
+/**
+ * @summary List shared product brands, including existing product values
+ */
+export const listBrands = async (params?: ListBrandsParams, options?: RequestInit): Promise<BrandOption[]> => {
+
+  return customFetch<BrandOption[]>(getListBrandsUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListBrandsQueryKey = (params?: ListBrandsParams,) => {
+    return [
+    `/api/public/brands`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getListBrandsQueryOptions = <TData = Awaited<ReturnType<typeof listBrands>>, TError = ErrorType<void>>(params?: ListBrandsParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listBrands>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListBrandsQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listBrands>>> = ({ signal }) => listBrands(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listBrands>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListBrandsQueryResult = NonNullable<Awaited<ReturnType<typeof listBrands>>>
+export type ListBrandsQueryError = ErrorType<void>
+
+
+/**
+ * @summary List shared product brands, including existing product values
+ */
+
+export function useListBrands<TData = Awaited<ReturnType<typeof listBrands>>, TError = ErrorType<void>>(
+ params?: ListBrandsParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listBrands>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListBrandsQueryOptions(params,options)
 
   const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
 
@@ -3457,6 +3544,77 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
         TContext
       > => {
       return useMutation(getCreateProductMutationOptions(options));
+    }
+
+export const getCreateShopBrandUrl = (shopId: string,) => {
+
+
+
+
+  return `/api/shops/${shopId}/brands`
+}
+
+/**
+ * @summary Add a shared brand option from an authorized shop
+ */
+export const createShopBrand = async (shopId: string,
+    brandCreateInput: BrandCreateInput, options?: RequestInit): Promise<BrandOption> => {
+
+  return customFetch<BrandOption>(getCreateShopBrandUrl(shopId),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(brandCreateInput)
+  }
+);}
+
+
+
+
+export const getCreateShopBrandMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createShopBrand>>, TError,{shopId: string;data: BodyType<BrandCreateInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createShopBrand>>, TError,{shopId: string;data: BodyType<BrandCreateInput>}, TContext> => {
+
+const mutationKey = ['createShopBrand'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createShopBrand>>, {shopId: string;data: BodyType<BrandCreateInput>}> = (props) => {
+          const {shopId,data} = props ?? {};
+
+          return  createShopBrand(shopId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateShopBrandMutationResult = NonNullable<Awaited<ReturnType<typeof createShopBrand>>>
+    export type CreateShopBrandMutationBody = BodyType<BrandCreateInput>
+    export type CreateShopBrandMutationError = ErrorType<void>
+
+    /**
+ * @summary Add a shared brand option from an authorized shop
+ */
+export const useCreateShopBrand = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createShopBrand>>, TError,{shopId: string;data: BodyType<BrandCreateInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof createShopBrand>>,
+        TError,
+        {shopId: string;data: BodyType<BrandCreateInput>},
+        TContext
+      > => {
+      return useMutation(getCreateShopBrandMutationOptions(options));
     }
 
 export const getUpdateProductUrl = (shopId: string,

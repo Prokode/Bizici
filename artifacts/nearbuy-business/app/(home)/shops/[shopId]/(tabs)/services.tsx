@@ -21,6 +21,7 @@ import {
 import { router } from "expo-router";
 import { useShopId } from "@/hooks/useShopId";
 import { ServiceAccessGate } from "@/components/ServiceAccessGate";
+import { PaginationControls } from "@/components/PaginationControls";
 import { Feather } from "@expo/vector-icons";
 import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
@@ -81,6 +82,7 @@ function ServicesContent() {
   });
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategoryId, setSelectedCategoryId] = useState<string | null>(null);
+  const [page, setPage] = useState(1);
   const noCategoryId = "__no_category__";
 
   const categories = useMemo(() => {
@@ -120,6 +122,9 @@ function ServicesContent() {
       return searchableText.includes(normalizedQuery);
     });
   }, [searchQuery, selectedCategoryId, services]);
+  const totalPages = Math.max(1, Math.ceil(visibleServices.length / 10));
+  const currentPage = Math.min(page, totalPages);
+  const pageServices = visibleServices.slice((currentPage - 1) * 10, currentPage * 10);
 
   const renderItem = ({ item }: { item: Service }) => {
     const categoryLabel =
@@ -230,7 +235,10 @@ function ServicesContent() {
               testID="services-search"
               accessibilityLabel={t("services.searchPlaceholder")}
               value={searchQuery}
-              onChangeText={setSearchQuery}
+              onChangeText={(value) => {
+                setSearchQuery(value);
+                setPage(1);
+              }}
               placeholder={t("services.searchPlaceholder")}
               placeholderTextColor={colors.mutedForeground}
               returnKeyType="search"
@@ -242,7 +250,10 @@ function ServicesContent() {
                 testID="services-clear-search"
                 accessibilityRole="button"
                 accessibilityLabel={t("services.clearSearch")}
-                onPress={() => setSearchQuery("")}
+                onPress={() => {
+                  setSearchQuery("");
+                  setPage(1);
+                }}
                 style={styles.clearSearch}
               >
                 <Feather name="x-circle" size={17} color={colors.mutedForeground} />
@@ -259,7 +270,10 @@ function ServicesContent() {
               testID="services-category-all"
               accessibilityRole="button"
               accessibilityState={{ selected: selectedCategoryId === null }}
-              onPress={() => setSelectedCategoryId(null)}
+              onPress={() => {
+                setSelectedCategoryId(null);
+                setPage(1);
+              }}
               style={[
                 styles.categoryChip,
                 {
@@ -280,7 +294,10 @@ function ServicesContent() {
                   testID={`services-category-${category.id}`}
                   accessibilityRole="button"
                   accessibilityState={{ selected }}
-                  onPress={() => setSelectedCategoryId(selected ? null : category.id)}
+                  onPress={() => {
+                    setSelectedCategoryId(selected ? null : category.id);
+                    setPage(1);
+                  }}
                   style={[
                     styles.categoryChip,
                     {
@@ -298,7 +315,7 @@ function ServicesContent() {
           </ScrollView>
         </View>
         <FlatList
-          data={visibleServices}
+          data={pageServices}
           renderItem={renderItem}
           keyExtractor={(item) => item.id}
           contentContainerStyle={{
@@ -311,6 +328,14 @@ function ServicesContent() {
           keyboardDismissMode="on-drag"
           refreshControl={
             <RefreshControl refreshing={isRefetching} onRefresh={refetch} />
+          }
+          ListFooterComponent={
+            <PaginationControls
+              page={currentPage}
+              totalPages={totalPages}
+              onPageChange={setPage}
+              testID="services-pagination"
+            />
           }
           ListEmptyComponent={
             isLoading ? null : services?.length ? (

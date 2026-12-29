@@ -22,6 +22,11 @@
     "hint": "Pincez ou touchez deux fois pour zoomer. Faites glisser pour explorer. Balayez les photos sans zoom.",
     "loadError": "Impossible de charger cette photo. Veuillez réessayer."
   },
+  "pagination": {
+    "page": "Page {{page}} sur {{total}}",
+    "previous": "Page précédente",
+    "next": "Page suivante"
+  },
   "currency": {
     "label": "Devise d'affichage",
     "seller": "Devise du vendeur (prix d'origine)",
@@ -240,6 +245,8 @@
     "hintTitleServices": "Trouvez un prestataire près de chez vous",
     "hintBodyServices": "Choisissez une catégorie ou tapez ce que vous cherchez (coiffeur, plombier, prof de maths…).",
     "noResultsTitle": "Aucun résultat pour « {{query}} »",
+    "noBrandResults": "Aucun produit de la marque « {{brand}} » près de vous",
+    "brandNoResultsHint": "Essayez une autre marque ou élargissez la zone de recherche.",
     "noResultsHint": "Diffusez votre demande aux boutiques dans un rayon de 5 km — vous serez notifié dès qu'un vendeur l'aura en stock.",
     "noResultsServices": "Aucun prestataire trouvé dans cette catégorie à proximité.",
     "broadcast": "Diffuser ma demande",
@@ -262,6 +269,9 @@
     "modeServices": "Services",
     "allCategories": "Toutes",
     "loadingCategories": "Chargement des catégories…",
+    "brandFilter": "Marque",
+    "allBrands": "Toutes les marques",
+    "loadingBrands": "Chargement des marques…",
     "fromPrice": "à partir de {{price}}",
     "hourlyPrice": "{{price}} / h",
     "onQuote": "Sur devis",

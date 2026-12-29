@@ -22,6 +22,11 @@
     "hint": "Pinch or double-tap to zoom. Drag to explore. Swipe for more photos when zoomed out.",
     "loadError": "This photo could not be loaded. Please try again."
   },
+  "pagination": {
+    "page": "Page {{page}} of {{total}}",
+    "previous": "Previous page",
+    "next": "Next page"
+  },
   "currency": {
     "label": "Display currency",
     "seller": "Seller's currency (original price)",
@@ -240,6 +245,8 @@
     "hintTitleServices": "Find a provider near you",
     "hintBodyServices": "Pick a category or type what you need (hairdresser, plumber, math tutor…).",
     "noResultsTitle": "No results for \"{{query}}\"",
+    "noBrandResults": "No products from “{{brand}}” nearby",
+    "brandNoResultsHint": "Try another brand or expand the search area.",
     "noResultsHint": "Broadcast your request to shops within 5 km — you'll be notified the moment a seller has it in stock.",
     "noResultsServices": "No providers found in this category nearby.",
     "broadcast": "Broadcast my request",
@@ -262,6 +269,9 @@
     "modeServices": "Services",
     "allCategories": "All",
     "loadingCategories": "Loading categories…",
+    "brandFilter": "Brand",
+    "allBrands": "All brands",
+    "loadingBrands": "Loading brands…",
     "fromPrice": "from {{price}}",
     "hourlyPrice": "{{price}} / h",
     "onQuote": "On quote",

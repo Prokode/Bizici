@@ -75,6 +75,11 @@
     "done": "Done",
     "noResults": "No results"
   },
+  "pagination": {
+    "page": "Page {{page}} of {{total}}",
+    "previous": "Previous page",
+    "next": "Next page"
+  },
   "errorFallback": {
     "title": "Something went wrong",
     "message": "Please reload the app to continue.",
@@ -222,6 +227,10 @@
     "productNamePlaceholder": "e.g. Ripe Bananas",
     "brand": "Brand (optional)",
     "brandPlaceholder": "e.g. Chiquita",
+    "brandAdd": "Add brand “{{name}}”",
+    "brandEmpty": "No brands saved yet. Enter one to add it.",
+    "brandClear": "Clear brand",
+    "brandCreateError": "Could not add this brand. Please try again.",
     "description": "Description (optional)",
     "descriptionPlaceholder": "Describe the product…",
     "legacyCategory": "Legacy category (optional)",

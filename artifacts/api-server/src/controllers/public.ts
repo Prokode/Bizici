@@ -205,6 +205,7 @@ export const publicController = {
     try { priceRange = parsePriceRange(req.query); }
     catch { res.status(400).json({ error: "Invalid price range or currency" }); return; }
     const q = String(req.query.q ?? "").trim();
+    const brand = typeof req.query.brand === "string" ? req.query.brand.trim() : "";
     const lat = Number(req.query.lat);
     const lng = Number(req.query.lng);
     const radiusKm = clamp(Number(req.query.radiusKm ?? 5), 0.1, 400);
@@ -217,9 +218,16 @@ export const publicController = {
       res.status(400).json({ error: "Invalid product category" });
       return;
     }
+    if (brand.length > 80) {
+      res.status(400).json({ error: "Invalid product brand" });
+      return;
+    }
     const categoryId = categoryIdRaw ? new Types.ObjectId(categoryIdRaw) : null;
+    const brandRegex = brand
+      ? new RegExp(`^${escapeRegex(brand).replace(/ +/g, "\\s+")}$`, "i")
+      : null;
 
-    if (!q && !categoryId) {
+    if (!q && !categoryId && !brandRegex) {
       res.json({ products: [], count: 0, nextCursor: null, fuzzyFallback: false });
       return;
     }
@@ -269,6 +277,7 @@ export const publicController = {
       quantity: { $gt: 0 },
       ageRestricted: { $ne: true },
       ...(categoryId ? { categories: categoryId } : {}),
+      ...(brandRegex ? { brand: brandRegex } : {}),
       ...(cursor ? { _id: { $lt: new Types.ObjectId(cursor) } } : {}),
     };
     let products = await Product.find({

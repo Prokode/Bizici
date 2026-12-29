@@ -21,6 +21,7 @@ import {
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { KeyboardAwareScrollViewCompat } from "@/components/KeyboardAwareScrollViewCompat";
 import { CategoryPicker } from "@/components/CategoryPicker";
+import { BrandPicker } from "@/components/BrandPicker";
 import { useTranslation } from "react-i18next";
 import { prepareProductPhotos } from "@/lib/productPhotoPreparation";
 import { ZoomablePhoto } from "@/components/ZoomablePhoto";
@@ -429,7 +430,7 @@ export default function AddProductScreen() {
       )}
 
       <Input label={t("addProduct.productName")} placeholder={t("addProduct.productNamePlaceholder")} value={name} onChangeText={setName} />
-      <Input label={t("addProduct.brand")} placeholder={t("addProduct.brandPlaceholder")} value={brand} onChangeText={setBrand} />
+      {shopId ? <BrandPicker shopId={shopId} value={brand} onChange={setBrand} /> : null}
       <Input
         label={t("addProduct.description")}
         placeholder={t("addProduct.descriptionPlaceholder")}

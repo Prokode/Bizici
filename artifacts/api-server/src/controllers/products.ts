@@ -4,6 +4,8 @@ import { Product, Category, Shop } from "@workspace/db";
 import { serializeProduct } from "../lib/serialize";
 import { analyzeProductPhoto } from "../lib/openai";
 import { hasAtLeastOneProductPhoto, validProductPhotos } from "../lib/productPhotos";
+import { ensureCanonicalBrand } from "./brands";
+import { parseBrandName } from "../lib/brand-name";
 
 function toObjectIds(ids: unknown): Types.ObjectId[] {
   if (!Array.isArray(ids)) return [];
@@ -42,6 +44,11 @@ export const productsController = {
       res.status(400).json({ error: "name required" });
       return;
     }
+    const parsedBrand = parseBrandName(body.brand);
+    if (parsedBrand.error) {
+      res.status(400).json({ error: parsedBrand.error });
+      return;
+    }
 
     // Accept categoryIds (new) OR a single legacy `category` string (resolves to slug match)
     let categoryIds = toObjectIds(body.categoryIds);
@@ -75,12 +82,15 @@ export const productsController = {
       res.status(404).json({ error: "Shop not found" });
       return;
     }
+    const brand = parsedBrand.name
+      ? await ensureCanonicalBrand(parsedBrand.name)
+      : null;
 
     const created = await Product.create({
       shop: new Types.ObjectId(String(req.params.shopId)),
       seller: shopDoc.sellerId,
       name: String(body.name),
-      brand: body.brand ?? null,
+      brand,
       description: body.description ?? null,
       price: typeof body.price === "number" ? body.price : 0,
       quantity: typeof body.quantity === "number" ? body.quantity : 1,
@@ -119,9 +129,18 @@ export const productsController = {
       res.status(400).json({ error: "Product photos must be uploaded first; local device paths cannot be saved" });
       return;
     }
+    const parsedBrand = body.brand !== undefined ? parseBrandName(body.brand) : null;
+    if (parsedBrand?.error) {
+      res.status(400).json({ error: parsedBrand.error });
+      return;
+    }
     const update: any = {};
     if (typeof body.name === "string") update.name = body.name;
-    if (body.brand !== undefined) update.brand = body.brand;
+    if (parsedBrand) {
+      update.brand = parsedBrand.name
+        ? await ensureCanonicalBrand(parsedBrand.name)
+        : null;
+    }
     if (body.description !== undefined) update.description = body.description;
     if (typeof body.price === "number") update.price = body.price;
     if (typeof body.quantity === "number") {

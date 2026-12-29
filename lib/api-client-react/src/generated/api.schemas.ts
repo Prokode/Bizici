@@ -816,6 +816,19 @@ export interface Category {
   kind: CategoryKind;
 }
 
+export interface BrandOption {
+  /** @maxLength 80 */
+  name: string;
+}
+
+export interface BrandCreateInput {
+  /**
+     * @minLength 1
+     * @maxLength 80
+     */
+  name: string;
+}
+
 export interface Country {
   /** ISO 3166-1 alpha-2 code, e.g. FR */
   cca2: string;
@@ -1474,6 +1487,11 @@ q: string;
  */
 categoryId?: string;
 /**
+ * Filter products by one shared brand. A brand can be selected without a text query.
+ * @maxLength 80
+ */
+brand?: string;
+/**
  * @minimum -90
  * @maximum 90
  */
@@ -1506,6 +1524,13 @@ export type SearchPublicProductsScope = typeof SearchPublicProductsScope[keyof t
 export const SearchPublicProductsScope = {
   all: 'all',
 } as const;
+
+export type ListBrandsParams = {
+/**
+ * @maxLength 80
+ */
+q?: string;
+};
 
 export type ListAdminCatalogReportsParams = {
 status?: ListAdminCatalogReportsStatus;

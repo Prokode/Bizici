@@ -28,10 +28,13 @@ import { ProductPhoto } from "@/components/ProductPhoto";
 import { ZoomablePhoto } from "@/components/ZoomablePhoto";
 import {
   useListCategories,
+  useListBrands,
   useSearchServices,
   getListCategoriesQueryKey,
+  getListBrandsQueryKey,
   getSearchServicesQueryKey,
   type Category,
+  type BrandOption,
   type ServiceSearchResult,
   type SearchServicesParams,
 } from "@workspace/api-client-react";
@@ -55,7 +58,7 @@ export default function SearchTab() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
   const { t } = useTranslation();
-  const params = useLocalSearchParams<{ q?: string; mode?: string }>();
+  const params = useLocalSearchParams<{ q?: string; mode?: string; brand?: string }>();
   const initialQ = typeof params.q === "string" ? params.q : "";
   const initialMode: Mode = params.mode === "services" ? "services" : "products";
 
@@ -66,13 +69,16 @@ export default function SearchTab() {
     null,
   );
   const [selectedCatId, setSelectedCatId] = useState<string | null>(null);
+  const [selectedBrand, setSelectedBrand] = useState<string | null>(
+    typeof params.brand === "string" ? params.brand : null,
+  );
   const [atCustomerOnly, setAtCustomerOnly] = useState(false);
   const [radiusKm, setRadiusKm] = useState(MARKETPLACE_SUGGESTED_KM);
   const [distanceOpen, setDistanceOpen] = useState(false);
   const [priceOpen, setPriceOpen] = useState(false);
   const [priceFilter, setPriceFilter] = useState<PriceFilter | null>(null);
   const [expandedFor, setExpandedFor] = useState<string | null>(null);
-  const searchKey = JSON.stringify([debouncedQ, center?.lat, center?.lng, radiusKm, priceFilter]);
+  const searchKey = JSON.stringify([debouncedQ, selectedBrand, center?.lat, center?.lng, radiusKm, priceFilter]);
   const expanded = expandedFor === searchKey;
 
   // Debounce typing → 300 ms
@@ -143,12 +149,13 @@ export default function SearchTab() {
     isFetchingNextPage,
     isFetchNextPageError,
   } = useInfiniteQuery({
-    queryKey: ["public-search", debouncedQ, selectedCatId, center?.lat, center?.lng, radiusKm, expanded, priceFilter],
+    queryKey: ["public-search", debouncedQ, selectedCatId, selectedBrand, center?.lat, center?.lng, radiusKm, expanded, priceFilter],
     initialPageParam: undefined as string | undefined,
     queryFn: ({ signal, pageParam }) =>
       fetchSearchPage({
         q: debouncedQ.length >= 2 ? debouncedQ : "",
         categoryId: selectedCatId ?? undefined,
+        brand: selectedBrand ?? undefined,
         lat: center!.lat,
         lng: center!.lng,
         radiusKm,
@@ -158,7 +165,7 @@ export default function SearchTab() {
         signal,
       }),
     getNextPageParam: (page) => page.nextCursor ?? undefined,
-    enabled: mode === "products" && !!center && (debouncedQ.length >= 2 || !!selectedCatId),
+    enabled: mode === "products" && !!center && (debouncedQ.length >= 2 || !!selectedCatId || !!selectedBrand),
     staleTime: 30_000,
   });
 
@@ -195,6 +202,14 @@ export default function SearchTab() {
         staleTime: 5 * 60_000,
       },
     });
+  const brandsParams = { ...(debouncedQ ? { q: debouncedQ } : {}) };
+  const { data: brands = [], isLoading: loadingBrands } = useListBrands(brandsParams, {
+    query: {
+      queryKey: getListBrandsQueryKey(brandsParams),
+      enabled: mode === "products",
+      staleTime: 5 * 60_000,
+    },
+  });
 
   const servicesParams: SearchServicesParams = {
     latitude: center?.lat ?? 0,
@@ -252,7 +267,8 @@ export default function SearchTab() {
   const showProductsEmpty =
     mode === "products" &&
     (!debouncedQ || debouncedQ.length < 2) &&
-    !selectedCatId;
+    !selectedCatId &&
+    !selectedBrand;
   const showProductsNoResults =
     mode === "products" &&
     !showProductsEmpty &&
@@ -292,7 +308,8 @@ export default function SearchTab() {
           setQuery("");
           setDebouncedQ("");
           setSelectedCatId(null);
-           setExpandedFor(null);
+          setSelectedBrand(null);
+          setExpandedFor(null);
         }}
         labelProducts={t("search.modeProducts")}
         labelServices={t("search.modeServices")}
@@ -337,6 +354,53 @@ export default function SearchTab() {
         loadingLabel={t("search.loadingCategories")}
         colors={colors}
       />
+      {mode === "products" && (loadingBrands || brands.length > 0 || selectedBrand) ? (
+        <View style={styles.brandFilterBlock}>
+          <Text style={[styles.brandFilterLabel, { color: colors.mutedForeground }]}>{t("search.brandFilter")}</Text>
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            style={styles.chipsScroll}
+            contentContainerStyle={styles.chipsRow}
+          >
+            <CategoryChip
+              label={t("search.allBrands")}
+              icon="tag"
+              active={selectedBrand === null}
+              onPress={() => setSelectedBrand(null)}
+              colors={colors}
+              testID="marketplace-brand-all"
+            />
+            {loadingBrands && brands.length === 0 ? (
+              <View style={styles.brandLoading}>
+                <ActivityIndicator size="small" color={colors.mutedForeground} />
+                <Text style={{ color: colors.mutedForeground, fontSize: 12 }}>{t("search.loadingBrands")}</Text>
+              </View>
+            ) : null}
+            {selectedBrand && !brands.some((brand) => brand.name === selectedBrand) ? (
+              <CategoryChip
+                label={selectedBrand}
+                icon="tag"
+                active
+                onPress={() => setSelectedBrand(null)}
+                colors={colors}
+                testID="marketplace-brand-selected"
+              />
+            ) : null}
+            {brands.map((brand: BrandOption) => (
+              <CategoryChip
+                key={brand.name}
+                label={brand.name}
+                icon="tag"
+                active={selectedBrand === brand.name}
+                onPress={() => setSelectedBrand(selectedBrand === brand.name ? null : brand.name)}
+                colors={colors}
+                testID={`marketplace-brand-${brand.name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`}
+              />
+            ))}
+          </ScrollView>
+        </View>
+      ) : null}
       {mode === "services" ? (
         <>
           <View style={styles.atCustomerRow}>
@@ -419,8 +483,12 @@ export default function SearchTab() {
         ) : showProductsNoResults ? (
           <EmptyState
             icon="alert-circle"
-            title={t("search.noResultsTitle", { query: debouncedQ })}
-            body={t(expanded ? "search.noExpandedResults" : "search.expandHint", { radius: radiusKm })}
+            title={selectedBrand && !debouncedQ
+              ? t("search.noBrandResults", { brand: selectedBrand })
+              : t("search.noResultsTitle", { query: debouncedQ })}
+            body={selectedBrand && !debouncedQ
+              ? t("search.brandNoResultsHint")
+              : t(expanded ? "search.noExpandedResults" : "search.expandHint", { radius: radiusKm })}
             colors={colors}
             cta={
               !expanded ? (
@@ -879,12 +947,15 @@ const styles = StyleSheet.create({
     alignItems: "center",
     marginBottom: 12,
   },
+  brandFilterBlock: { gap: 2, marginBottom: 4 },
+  brandFilterLabel: { paddingHorizontal: 2, fontSize: 12, fontWeight: "600" },
   chipsLoading: {
     flexDirection: "row",
     alignItems: "center",
     paddingVertical: 8,
     marginBottom: 8,
   },
+  brandLoading: { flexDirection: "row", alignItems: "center", gap: 7, paddingHorizontal: 8 },
   chip: {
     flexDirection: "row",
     alignItems: "center",

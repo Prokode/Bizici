@@ -34,6 +34,7 @@ export {
   CATEGORY_KINDS,
   type CategoryKind,
 } from "./Category";
+export { Brand, type BrandDoc } from "./Brand";
 export { Country, type CountryDoc } from "./Country";
 export { City, type CityDoc } from "./City";
 export { Product, type ProductDoc } from "./Product";

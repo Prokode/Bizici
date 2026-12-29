@@ -86,10 +86,12 @@ test("search shows horizontal product or service categories before price and dis
   assert.match(search, /debouncedQ\.length >= 2 \|\| !!selectedCatId/);
 
   const endpoint = read("artifacts/api-server/src/controllers/public.ts");
-  assert.match(endpoint, /if \(!q && !categoryId\)/);
+  assert.match(endpoint, /if \(!q && !categoryId && !brandRegex\)/);
   assert.match(endpoint, /\.\.\.\(categoryId \? \{ categories: categoryId \} : \{\}\)/);
   const client = read("artifacts/nearbuy/lib/api/search.ts");
   assert.match(client, /return searchPublicProducts\(query, \{ signal \}\)/);
+  assert.match(search, /brand: selectedBrand \?\? undefined/);
+  assert.match(search, /debouncedQ\.length >= 2 \|\| !!selectedCatId \|\| !!selectedBrand/);
   assert.ok(SearchPublicProductsQueryParams.safeParse({
     q: "",
     categoryId: "0123456789abcdef01234567",
@@ -97,4 +99,26 @@ test("search shows horizontal product or service categories before price and dis
     lng: 1,
     radiusKm: 5,
   }).success);
+  assert.ok(SearchPublicProductsQueryParams.safeParse({
+    q: "",
+    brand: "Acme",
+    lat: 6,
+    lng: 1,
+    radiusKm: 5,
+  }).success);
+});
+
+test("seller inventory, services, and public shop catalogs page ten items at a time", () => {
+  const inventory = read("artifacts/nearbuy-business/app/(home)/shops/[shopId]/(tabs)/index.tsx");
+  const services = read("artifacts/nearbuy-business/app/(home)/shops/[shopId]/(tabs)/services.tsx");
+  const catalog = read("artifacts/nearbuy/components/ShopCatalog.tsx");
+  for (const source of [inventory, services]) {
+    assert.match(source, /Math\.ceil\([^)]*\.length \/ 10\)/);
+    assert.match(source, /\.slice\(\(currentPage - 1\) \* 10, currentPage \* 10\)/);
+    assert.match(source, /<PaginationControls/);
+  }
+  assert.match(catalog, /Math\.ceil\(items\.length \/ 10\)/);
+  assert.match(catalog, /\.slice\(\(page - 1\) \* 10, page \* 10\)/);
+  assert.match(catalog, /shop-products-pagination/);
+  assert.match(catalog, /shop-services-pagination/);
 });

@@ -6,9 +6,9 @@ const read = (path: string) => readFileSync(new URL(`../../artifacts/nearbuy-bus
 test("inventory exposes edit and confirmed deletion with pending/error handling and cache refresh", () => {
   const source = read("app/(home)/shops/[shopId]/(tabs)/index.tsx");
   for (const pattern of [
-    /title=\{t\("inventory\.edit"\)\}/, /title=\{t\("inventory\.delete"\)\}/,
+    /accessibilityLabel=\{t\("inventory\.editA11y"/, /accessibilityLabel=\{t\("inventory\.deleteA11y"/,
     /productId: id/, /useDeleteProduct/, /Alert\.alert\(title, message/,
-    /window\.confirm/, /loading=\{deletingId === item\.id\}/,
+    /window\.confirm/, /Feather name="loader"/,
     /setDeleteErrorId\(item\.id\)/, /old\?\.filter/, /getGetShopSummaryQueryKey/,
   ]) assert.match(source, pattern);
 });

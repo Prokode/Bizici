@@ -6,6 +6,7 @@ import { useTranslation } from "react-i18next";
 import { useColors } from "@/hooks/useColors";
 import { ProductGallery } from "@/components/ProductGallery";
 import { Button } from "@/components/ui/Button";
+import { PaginationControls } from "@/components/PaginationControls";
 import { useCatalogLikes } from "@/lib/useCatalogLikes";
 import type { ShopCurrency } from "@/lib/currency";
 import { filterCatalogCategory, sortCatalogMostLiked, sortCatalogNewest } from "@/lib/catalogSections";
@@ -48,6 +49,8 @@ export function ShopCatalog({
   const { width: windowWidth } = useWindowDimensions();
   const likes = useCatalogLikes(shopId, returnTo);
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
+  const [productPage, setProductPage] = useState(1);
+  const [servicePage, setServicePage] = useState(1);
   const browseableProducts = useMemo(
     () => products.filter((item) => item.ageRedacted !== true),
     [products],
@@ -67,19 +70,39 @@ export function ShopCatalog({
   const muted = { color: colors.mutedForeground };
   const featuredCardWidth = Math.max(220, Math.min(340, windowWidth - 64));
 
-  const section = (title: string, kind: "product" | "service", items: (CatalogProduct | CatalogService)[], horizontal = true, popular = false) => (
-    <View style={styles.section} key={`${kind}-${title}`}>
-      <Text style={[styles.sectionTitle, { color: colors.foreground }]}>{title}</Text>
-      {items.length ? (
-        horizontal ? <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.rail}>
-          {items.map((item) => renderCard(item as CatalogProduct & CatalogService, kind, true))}
-        </ScrollView> : <View style={styles.grid}>{items.map((item) => renderCard(item as CatalogProduct & CatalogService, kind, false))}</View>
-      ) : null}
-      {!items.length && popular && !likes.isLoading && !likes.isError ? (
-        <Text style={[styles.emptyHint, muted]}>{t("catalog.noLikes")}</Text>
-      ) : null}
-    </View>
-  );
+  const section = (
+    title: string,
+    kind: "product" | "service",
+    items: (CatalogProduct | CatalogService)[],
+    horizontal = true,
+    popular = false,
+    pagination?: { page: number; onPageChange: (page: number) => void; testID: string },
+  ) => {
+    const totalPages = Math.max(1, Math.ceil(items.length / 10));
+    const page = Math.min(pagination?.page ?? 1, totalPages);
+    const pageItems = pagination ? items.slice((page - 1) * 10, page * 10) : items;
+    return (
+      <View style={styles.section} key={`${kind}-${title}`}>
+        <Text style={[styles.sectionTitle, { color: colors.foreground }]}>{title}</Text>
+        {items.length ? (
+          horizontal ? <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.rail}>
+            {pageItems.map((item) => renderCard(item as CatalogProduct & CatalogService, kind, true))}
+          </ScrollView> : <View style={styles.grid}>{pageItems.map((item) => renderCard(item as CatalogProduct & CatalogService, kind, false))}</View>
+        ) : null}
+        {pagination ? (
+          <PaginationControls
+            page={page}
+            totalPages={totalPages}
+            onPageChange={pagination.onPageChange}
+            testID={pagination.testID}
+          />
+        ) : null}
+        {!items.length && popular && !likes.isLoading && !likes.isError ? (
+          <Text style={[styles.emptyHint, muted]}>{t("catalog.noLikes")}</Text>
+        ) : null}
+      </View>
+    );
+  };
 
   function renderCard(item: CatalogProduct & CatalogService, kind: "product" | "service", compact: boolean) {
     const product = kind === "product";
@@ -301,15 +324,19 @@ export function ShopCatalog({
         {[{ id: "", name: t("catalog.all") }, ...categories].map((category) => {
           const selected = category.id === selectedCategoryId;
           return <Pressable key={category.id || "all"} accessibilityRole="button" accessibilityState={{ selected }}
-            testID={`catalog-category-${category.id || "all"}`} onPress={() => onSelectCategory(category.id)}
+            testID={`catalog-category-${category.id || "all"}`} onPress={() => {
+              onSelectCategory(category.id);
+              setProductPage(1);
+              setServicePage(1);
+            }}
             style={[styles.category, { backgroundColor: selected ? colors.primary : colors.card, borderColor: selected ? colors.primary : colors.border }]}>
             <Text style={{ color: selected ? colors.primaryForeground : colors.foreground, fontSize: 13, fontWeight: "700" }}>{category.name}</Text>
           </Pressable>;
         })}
       </ScrollView>
     </View>
-    {products.length > 0 ? section(t("catalog.allProducts"), "product", visibleProducts, false) : null}
-    {services.length > 0 ? section(t("catalog.allServices"), "service", visibleServices, false) : null}
+    {products.length > 0 ? section(t("catalog.allProducts"), "product", visibleProducts, false, false, { page: productPage, onPageChange: setProductPage, testID: "shop-products-pagination" }) : null}
+    {services.length > 0 ? section(t("catalog.allServices"), "service", visibleServices, false, false, { page: servicePage, onPageChange: setServicePage, testID: "shop-services-pagination" }) : null}
     {(products.length > 0 || services.length > 0) && visibleProducts.length === 0 && visibleServices.length === 0
       ? <Text style={[styles.emptyHint, muted]}>{t("shopProductFilters.noMatches")}</Text> : null}
     {!products.length && !services.length ? <View style={[styles.empty, { backgroundColor: colors.card, borderColor: colors.border }]}><Feather name="grid" size={23} color={colors.mutedForeground} /><Text style={[styles.emptyHint, muted]}>{t("catalog.empty")}</Text></View> : null}

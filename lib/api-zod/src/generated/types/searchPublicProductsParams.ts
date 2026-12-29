@@ -32,6 +32,11 @@ q: string;
  */
 categoryId?: string;
 /**
+ * Filter products by one shared brand. A brand can be selected without a text query.
+ * @maxLength 80
+ */
+brand?: string;
+/**
  * @minimum -90
  * @maximum 90
  */

@@ -335,6 +335,8 @@ export const searchPublicProductsQueryMaxPriceMax = 1000000000000;
 
 export const searchPublicProductsQueryPriceCurrencyRegExp = new RegExp('^[A-Z]{3}$');
 export const searchPublicProductsQueryCategoryIdRegExp = new RegExp('^[a-fA-F0-9]{24}$');
+export const searchPublicProductsQueryBrandMax = 80;
+
 export const searchPublicProductsQueryLatMin = -90;
 export const searchPublicProductsQueryLatMax = 90;
 
@@ -356,6 +358,7 @@ export const SearchPublicProductsQueryParams = zod.object({
   "priceCurrency": zod.coerce.string().regex(searchPublicProductsQueryPriceCurrencyRegExp).optional().describe('ISO currency required with price bounds.'),
   "q": zod.coerce.string(),
   "categoryId": zod.coerce.string().regex(searchPublicProductsQueryCategoryIdRegExp).optional().describe('Filter products by a product category. A category can be selected without a text query.'),
+  "brand": zod.coerce.string().max(searchPublicProductsQueryBrandMax).optional().describe('Filter products by one shared brand. A brand can be selected without a text query.'),
   "lat": zod.coerce.number().min(searchPublicProductsQueryLatMin).max(searchPublicProductsQueryLatMax),
   "lng": zod.coerce.number().min(searchPublicProductsQueryLngMin).max(searchPublicProductsQueryLngMax),
   "radiusKm": zod.coerce.number().min(searchPublicProductsQueryRadiusKmMin).max(searchPublicProductsQueryRadiusKmMax).default(searchPublicProductsQueryRadiusKmDefault),
@@ -392,6 +395,27 @@ export const SearchPublicProductsResponse = zod.object({
   "nextCursor": zod.string().nullable(),
   "fuzzyFallback": zod.boolean()
 })
+
+
+/**
+ * @summary List shared product brands, including existing product values
+ */
+export const listBrandsQueryQMax = 80;
+
+
+
+export const ListBrandsQueryParams = zod.object({
+  "q": zod.coerce.string().max(listBrandsQueryQMax).optional()
+})
+
+export const listBrandsResponseNameMax = 80;
+
+
+
+export const ListBrandsResponseItem = zod.object({
+  "name": zod.string().max(listBrandsResponseNameMax)
+})
+export const ListBrandsResponse = zod.array(ListBrandsResponseItem)
 
 
 /**
@@ -1587,6 +1611,30 @@ export const CreateProductResponse = zod.object({
   "category": zod.string().nullish(),
   "lastVerifiedAt": zod.string(),
   "createdAt": zod.coerce.date().optional()
+})
+
+
+/**
+ * @summary Add a shared brand option from an authorized shop
+ */
+export const CreateShopBrandParams = zod.object({
+  "shopId": zod.coerce.string()
+})
+
+export const createShopBrandBodyNameMax = 80;
+
+
+
+export const CreateShopBrandBody = zod.object({
+  "name": zod.string().min(1).max(createShopBrandBodyNameMax)
+})
+
+export const createShopBrandResponseNameMax = 80;
+
+
+
+export const CreateShopBrandResponse = zod.object({
+  "name": zod.string().max(createShopBrandResponseNameMax)
 })
 
 

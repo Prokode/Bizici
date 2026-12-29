@@ -24,6 +24,7 @@ import localPhotoUploadsRouter from "./local-photo-uploads";
 import catalogLikesRouter from "./catalog-likes";
 import engagementRouter from "./engagement";
 import catalogReportsRouter from "./catalog-reports";
+import brandsRouter from "./brands";
 
 const router: IRouter = Router();
 
@@ -41,6 +42,7 @@ router.use(localPhotoUploadsRouter);
 router.use(productPhotosRouter);
 router.use(healthRouter);
 router.use(publicRouter);
+router.use(brandsRouter);
 router.use(shopBrandPhotoRouter);
 router.use(countriesRouter);
 router.use(citiesRouter);

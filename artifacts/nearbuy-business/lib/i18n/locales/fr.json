@@ -75,6 +75,11 @@
     "done": "Terminé",
     "noResults": "Aucun résultat"
   },
+  "pagination": {
+    "page": "Page {{page}} sur {{total}}",
+    "previous": "Page précédente",
+    "next": "Page suivante"
+  },
   "errorFallback": {
     "title": "Une erreur est survenue",
     "message": "Veuillez relancer l'application pour continuer.",
@@ -222,6 +227,10 @@
     "productNamePlaceholder": "ex. Bananes mûres",
     "brand": "Marque (facultatif)",
     "brandPlaceholder": "ex. Chiquita",
+    "brandAdd": "Ajouter la marque « {{name}} »",
+    "brandEmpty": "Aucune marque enregistrée. Saisissez-en une pour l’ajouter.",
+    "brandClear": "Effacer la marque",
+    "brandCreateError": "Impossible d’ajouter cette marque. Veuillez réessayer.",
     "description": "Description (facultatif)",
     "descriptionPlaceholder": "Décrivez le produit…",
     "legacyCategory": "Catégorie libre (facultatif)",
