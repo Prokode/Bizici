@@ -1469,6 +1469,11 @@ maxPrice?: number;
 priceCurrency?: string;
 q: string;
 /**
+ * Filter products by a product category. A category can be selected without a text query.
+ * @pattern ^[a-fA-F0-9]{24}$
+ */
+categoryId?: string;
+/**
  * @minimum -90
  * @maximum 90
  */

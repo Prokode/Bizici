@@ -334,6 +334,7 @@ export const searchPublicProductsQueryMaxPriceMin = 0;
 export const searchPublicProductsQueryMaxPriceMax = 1000000000000;
 
 export const searchPublicProductsQueryPriceCurrencyRegExp = new RegExp('^[A-Z]{3}$');
+export const searchPublicProductsQueryCategoryIdRegExp = new RegExp('^[a-fA-F0-9]{24}$');
 export const searchPublicProductsQueryLatMin = -90;
 export const searchPublicProductsQueryLatMax = 90;
 
@@ -354,6 +355,7 @@ export const SearchPublicProductsQueryParams = zod.object({
   "maxPrice": zod.coerce.number().min(searchPublicProductsQueryMaxPriceMin).max(searchPublicProductsQueryMaxPriceMax).optional().describe('Inclusive maximum in priceCurrency major units.'),
   "priceCurrency": zod.coerce.string().regex(searchPublicProductsQueryPriceCurrencyRegExp).optional().describe('ISO currency required with price bounds.'),
   "q": zod.coerce.string(),
+  "categoryId": zod.coerce.string().regex(searchPublicProductsQueryCategoryIdRegExp).optional().describe('Filter products by a product category. A category can be selected without a text query.'),
   "lat": zod.coerce.number().min(searchPublicProductsQueryLatMin).max(searchPublicProductsQueryLatMax),
   "lng": zod.coerce.number().min(searchPublicProductsQueryLngMin).max(searchPublicProductsQueryLngMax),
   "radiusKm": zod.coerce.number().min(searchPublicProductsQueryRadiusKmMin).max(searchPublicProductsQueryRadiusKmMax).default(searchPublicProductsQueryRadiusKmDefault),

@@ -74,3 +74,27 @@ test("text product and service search validators accept every Marketplace distan
   assert.equal(SearchServicesQueryParams.safeParse({ latitude: 6, longitude: 1, radiusKm: 401 }).success, false);
   assert.equal(SearchPublicProductsQueryParams.safeParse({ q: "shirt", lat: 6, lng: 1, radiusKm: 401 }).success, false);
 });
+
+test("search shows horizontal product or service categories before price and distance filters", () => {
+  const search = read("artifacts/nearbuy/app/(tabs)/search.tsx");
+  const inputEnd = search.indexOf("</View>", search.indexOf("styles.searchBar"));
+  const categoryRow = search.indexOf("<CategoryChips", inputEnd);
+  const priceFilter = search.indexOf('testID="price-filter-button"');
+  assert.ok(inputEnd >= 0 && categoryRow > inputEnd && priceFilter > categoryRow);
+  assert.match(search, /kind: mode === "services" \? "service" as const : "product" as const/);
+  assert.match(search, /categoryId: selectedCatId \?\? undefined/);
+  assert.match(search, /debouncedQ\.length >= 2 \|\| !!selectedCatId/);
+
+  const endpoint = read("artifacts/api-server/src/controllers/public.ts");
+  assert.match(endpoint, /if \(!q && !categoryId\)/);
+  assert.match(endpoint, /\.\.\.\(categoryId \? \{ categories: categoryId \} : \{\}\)/);
+  const client = read("artifacts/nearbuy/lib/api/search.ts");
+  assert.match(client, /return searchPublicProducts\(query, \{ signal \}\)/);
+  assert.ok(SearchPublicProductsQueryParams.safeParse({
+    q: "",
+    categoryId: "0123456789abcdef01234567",
+    lat: 6,
+    lng: 1,
+    radiusKm: 5,
+  }).success);
+});

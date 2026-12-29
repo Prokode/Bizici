@@ -211,8 +211,15 @@ export const publicController = {
     const limit = clamp(Number(req.query.limit ?? 60), 1, 200);
     const expanded = req.query.scope === "all";
     const cursor = typeof req.query.cursor === "string" ? req.query.cursor : "";
+    const categoryIdRaw =
+      typeof req.query.categoryId === "string" ? req.query.categoryId.trim() : "";
+    if (categoryIdRaw && !Types.ObjectId.isValid(categoryIdRaw)) {
+      res.status(400).json({ error: "Invalid product category" });
+      return;
+    }
+    const categoryId = categoryIdRaw ? new Types.ObjectId(categoryIdRaw) : null;
 
-    if (!q) {
+    if (!q && !categoryId) {
       res.json({ products: [], count: 0, nextCursor: null, fuzzyFallback: false });
       return;
     }
@@ -261,17 +268,18 @@ export const publicController = {
       deletedAt: null,
       quantity: { $gt: 0 },
       ageRestricted: { $ne: true },
+      ...(categoryId ? { categories: categoryId } : {}),
       ...(cursor ? { _id: { $lt: new Types.ObjectId(cursor) } } : {}),
     };
     let products = await Product.find({
       ...productFilter,
-      $or: orClauses,
+      ...(orClauses.length ? { $or: orClauses } : {}),
     })
       .sort({ _id: -1 })
       .limit(limit + 1)
       .lean();
 
-    const fuzzyFallback = products.length === 0 && !expanded && !cursor;
+    const fuzzyFallback = !!q && products.length === 0 && !expanded && !cursor;
     if (fuzzyFallback) {
       // Fallback pool — return everything in radius so the client can fuzzy match
       products = await Product.find({

@@ -143,11 +143,12 @@ export default function SearchTab() {
     isFetchingNextPage,
     isFetchNextPageError,
   } = useInfiniteQuery({
-    queryKey: ["public-search", debouncedQ, center?.lat, center?.lng, radiusKm, expanded, priceFilter],
+    queryKey: ["public-search", debouncedQ, selectedCatId, center?.lat, center?.lng, radiusKm, expanded, priceFilter],
     initialPageParam: undefined as string | undefined,
     queryFn: ({ signal, pageParam }) =>
       fetchSearchPage({
-        q: debouncedQ,
+        q: debouncedQ.length >= 2 ? debouncedQ : "",
+        categoryId: selectedCatId ?? undefined,
         lat: center!.lat,
         lng: center!.lng,
         radiusKm,
@@ -157,7 +158,7 @@ export default function SearchTab() {
         signal,
       }),
     getNextPageParam: (page) => page.nextCursor ?? undefined,
-    enabled: mode === "products" && !!center && debouncedQ.length >= 2,
+    enabled: mode === "products" && !!center && (debouncedQ.length >= 2 || !!selectedCatId),
     staleTime: 30_000,
   });
 
@@ -185,12 +186,12 @@ export default function SearchTab() {
   }, [productPages, debouncedQ]);
 
   // ── SERVICES MODE ─────────────────────────────────────────────────────────
-  const categoriesParams = { kind: "service" as const };
-  const { data: serviceCategories = [], isLoading: loadingCats } =
+  const categoriesParams = { kind: mode === "services" ? "service" as const : "product" as const };
+  const { data: categories = [], isLoading: loadingCats } =
     useListCategories(categoriesParams, {
       query: {
         queryKey: getListCategoriesQueryKey(categoriesParams),
-        enabled: mode === "services",
+        enabled: true,
         staleTime: 5 * 60_000,
       },
     });
@@ -249,7 +250,9 @@ export default function SearchTab() {
   const loading = mode === "products" ? loadingProducts : loadingServices;
 
   const showProductsEmpty =
-    mode === "products" && (!debouncedQ || debouncedQ.length < 2);
+    mode === "products" &&
+    (!debouncedQ || debouncedQ.length < 2) &&
+    !selectedCatId;
   const showProductsNoResults =
     mode === "products" &&
     !showProductsEmpty &&
@@ -325,17 +328,17 @@ export default function SearchTab() {
           </Pressable>
         ) : null}
       </View>
+      <CategoryChips
+        categories={categories}
+        loading={loadingCats}
+        selectedId={selectedCatId}
+        onSelect={(id) => setSelectedCatId(id)}
+        allLabel={t("search.allCategories")}
+        loadingLabel={t("search.loadingCategories")}
+        colors={colors}
+      />
       {mode === "services" ? (
         <>
-          <CategoryChips
-            categories={serviceCategories}
-            loading={loadingCats}
-            selectedId={selectedCatId}
-            onSelect={(id) => setSelectedCatId(id)}
-            allLabel={t("search.allCategories")}
-            loadingLabel={t("search.loadingCategories")}
-            colors={colors}
-          />
           <View style={styles.atCustomerRow}>
             <CategoryChip
               label={t("serviceLocation.filterAtCustomer")}
@@ -628,6 +631,7 @@ function CategoryChips({
         active={selectedId === null}
         onPress={() => onSelect(null)}
         colors={colors}
+        testID="marketplace-category-all"
       />
       {categories.map((c) => (
         <CategoryChip
@@ -637,6 +641,7 @@ function CategoryChips({
           active={selectedId === c.id}
           onPress={() => onSelect(selectedId === c.id ? null : c.id)}
           colors={colors}
+          testID={`marketplace-category-${c.id}`}
         />
       ))}
     </ScrollView>
@@ -649,15 +654,21 @@ function CategoryChip({
   active,
   onPress,
   colors,
+  testID,
 }: {
   label: string;
   icon: keyof typeof Feather.glyphMap;
   active: boolean;
   onPress: () => void;
   colors: ColorTokens;
+  testID?: string;
 }) {
   return (
     <Pressable
+      accessibilityRole="button"
+      accessibilityState={{ selected: active }}
+      accessibilityLabel={label}
+      testID={testID}
       onPress={onPress}
       style={[
         styles.chip,
