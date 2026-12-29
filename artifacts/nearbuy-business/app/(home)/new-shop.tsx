@@ -102,7 +102,7 @@ export default function NewShopScreen() {
         onSuccess: (newShop) => {
           queryClient.invalidateQueries({ queryKey: getListShopsQueryKey() });
           queryClient.invalidateQueries({ queryKey: getGetMeQueryKey() });
-          router.replace(`/(home)/shops/${newShop.id}` as Href);
+          router.replace(`/(home)/shops/${newShop.id}/dashboard` as Href);
         },
         onError: (err: any) => {
           setError(err?.message ?? t("newShop.createError"));

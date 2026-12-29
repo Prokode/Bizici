@@ -61,7 +61,9 @@ export default function ShopListScreen() {
         activeOpacity={0.86}
         onPress={() => {
           Haptics.selectionAsync();
-          if (shop?.id) router.push({ pathname: "/shops/[shopId]", params: { shopId: shop.id } });
+          if (shop?.id) {
+            router.push({ pathname: "/shops/[shopId]/dashboard", params: { shopId: shop.id } });
+          }
         }}
         testID={`shop-card-${shop.id}`}
       >

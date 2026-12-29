@@ -32,6 +32,7 @@ function NativeTabLayout({ unread }: { unread: number }) {
   const colors = useColors();
   return (
     <NativeTabs
+      backBehavior="initialRoute"
       tintColor={colors.primary}
       backgroundColor={colors.background}
       iconColor={{ default: colors.mutedForeground, selected: colors.primary }}
@@ -40,6 +41,10 @@ function NativeTabLayout({ unread }: { unread: number }) {
         selected: { color: colors.primary },
       }}
     >
+      <NativeTabs.Trigger name="dashboard">
+        <Icon sf={{ default: "chart.bar", selected: "chart.bar.fill" }} />
+        <Label>{t("nav.dashboard")}</Label>
+      </NativeTabs.Trigger>
       <NativeTabs.Trigger name="index">
         <Icon sf={{ default: "cube.box", selected: "cube.box.fill" }} />
         <Label>{t("nav.inventory")}</Label>
@@ -47,10 +52,6 @@ function NativeTabLayout({ unread }: { unread: number }) {
       <NativeTabs.Trigger name="services">
         <Icon sf={{ default: "briefcase", selected: "briefcase.fill" }} />
         <Label>{t("services.tabTitle")}</Label>
-      </NativeTabs.Trigger>
-      <NativeTabs.Trigger name="dashboard">
-        <Icon sf={{ default: "chart.bar", selected: "chart.bar.fill" }} />
-        <Label>{t("nav.dashboard")}</Label>
       </NativeTabs.Trigger>
       <NativeTabs.Trigger name="requests">
         <Icon sf={{ default: "dot.radiowaves.left.and.right", selected: "dot.radiowaves.left.and.right" }} />
@@ -79,6 +80,7 @@ function ClassicTabLayout({ unread }: { unread: number }) {
 
   return (
     <Tabs
+      initialRouteName="dashboard"
       screenOptions={{
         tabBarActiveTintColor: colors.primary,
         tabBarInactiveTintColor: colors.mutedForeground,
@@ -116,6 +118,18 @@ function ClassicTabLayout({ unread }: { unread: number }) {
       }}
     >
       <Tabs.Screen
+        name="dashboard"
+        options={{
+          title: t("nav.dashboard"),
+          tabBarIcon: ({ color }) =>
+            isIOS ? (
+              <SymbolView name="chart.bar" tintColor={color} size={24} />
+            ) : (
+              <Feather name="bar-chart-2" size={22} color={color} />
+            ),
+        }}
+      />
+      <Tabs.Screen
         name="index"
         options={{
           title: t("nav.inventory"),
@@ -136,18 +150,6 @@ function ClassicTabLayout({ unread }: { unread: number }) {
               <SymbolView name="briefcase" tintColor={color} size={24} />
             ) : (
               <Feather name="briefcase" size={22} color={color} />
-            ),
-        }}
-      />
-      <Tabs.Screen
-        name="dashboard"
-        options={{
-          title: t("nav.dashboard"),
-          tabBarIcon: ({ color }) =>
-            isIOS ? (
-              <SymbolView name="chart.bar" tintColor={color} size={24} />
-            ) : (
-              <Feather name="bar-chart-2" size={22} color={color} />
             ),
         }}
       />

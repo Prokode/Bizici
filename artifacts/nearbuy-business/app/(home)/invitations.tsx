@@ -30,7 +30,7 @@ export default function InvitationsScreen() {
           queryClient.invalidateQueries({ queryKey: getListMyInvitationsQueryKey() });
           queryClient.invalidateQueries({ queryKey: getListShopsQueryKey() });
           router.replace({
-            pathname: "/shops/[shopId]",
+            pathname: "/shops/[shopId]/dashboard",
             params: { shopId: result.shop.id },
           });
         },
