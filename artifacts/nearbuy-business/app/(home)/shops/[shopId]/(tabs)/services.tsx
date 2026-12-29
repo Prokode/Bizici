@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useMemo, useState } from "react";
 import {
   StyleSheet,
   Text,
@@ -6,7 +6,10 @@ import {
   FlatList,
   RefreshControl,
   TouchableOpacity,
+  ScrollView,
+  TextInput,
 } from "react-native";
+import { KeyboardAvoidingView } from "react-native-keyboard-controller";
 import { useTranslation } from "react-i18next";
 import { useColors } from "@/hooks/useColors";
 import { useQuery } from "@tanstack/react-query";
@@ -76,6 +79,47 @@ function ServicesContent() {
     ...getListShopServicesQueryOptions(shopId as string),
     enabled: !!shopId,
   });
+  const [searchQuery, setSearchQuery] = useState("");
+  const [selectedCategoryId, setSelectedCategoryId] = useState<string | null>(null);
+  const noCategoryId = "__no_category__";
+
+  const categories = useMemo(() => {
+    const categoryMap = new Map<string, string>();
+    let hasUncategorized = false;
+    for (const service of services ?? []) {
+      if (service.categories?.length) {
+        for (const category of service.categories) categoryMap.set(category.id, category.name);
+      } else {
+        hasUncategorized = true;
+      }
+    }
+    const values = [...categoryMap].map(([id, name]) => ({ id, name }));
+    if (hasUncategorized) values.push({ id: noCategoryId, name: t("services.noCategory") });
+    return values.sort((a, b) => a.name.localeCompare(b.name, i18n.language));
+  }, [i18n.language, services, t]);
+
+  const visibleServices = useMemo(() => {
+    const normalizedQuery = searchQuery.trim().toLocaleLowerCase();
+    return (services ?? []).filter((service) => {
+      const matchesCategory =
+        selectedCategoryId === null ||
+        (selectedCategoryId === noCategoryId
+          ? !service.categories?.length
+          : service.categories?.some((category) => category.id === selectedCategoryId));
+      if (!matchesCategory) return false;
+      if (!normalizedQuery) return true;
+      const searchableText = [
+        service.title,
+        service.description,
+        ...(service.categories ?? []).map((category) => category.name),
+        ...(service.tags ?? []),
+      ]
+        .filter(Boolean)
+        .join(" ")
+        .toLocaleLowerCase();
+      return searchableText.includes(normalizedQuery);
+    });
+  }, [searchQuery, selectedCategoryId, services]);
 
   const renderItem = ({ item }: { item: Service }) => {
     const categoryLabel =
@@ -102,6 +146,7 @@ function ServicesContent() {
                     fontFamily: "PlusJakartaSans_700Bold",
                   },
                 ]}
+                numberOfLines={1}
               >
                 {item.title}
               </Text>
@@ -110,9 +155,10 @@ function ServicesContent() {
                   style={{
                     color: colors.mutedForeground,
                     fontFamily: "PlusJakartaSans_400Regular",
-                    fontSize: 13,
-                    marginTop: 2,
+                    fontSize: 12,
+                    marginTop: 1,
                   }}
+                  numberOfLines={1}
                 >
                   {categoryLabel}
                 </Text>
@@ -176,20 +222,108 @@ function ServicesContent() {
         />
       </View>
 
-      <FlatList
-        data={services ?? []}
-        renderItem={renderItem}
-        keyExtractor={(item) => item.id}
-        contentContainerStyle={{
-          padding: 16,
-          paddingBottom: 96 + insets.bottom,
-          flexGrow: 1,
-        }}
-        refreshControl={
-          <RefreshControl refreshing={isRefetching} onRefresh={refetch} />
-        }
-        ListEmptyComponent={
-          isLoading ? null : (
+      <KeyboardAvoidingView style={styles.listArea} behavior="padding">
+        <View style={styles.filters}>
+          <View style={[styles.searchBox, { backgroundColor: colors.muted, borderColor: colors.border }]}>
+            <Feather name="search" size={17} color={colors.mutedForeground} />
+            <TextInput
+              testID="services-search"
+              accessibilityLabel={t("services.searchPlaceholder")}
+              value={searchQuery}
+              onChangeText={setSearchQuery}
+              placeholder={t("services.searchPlaceholder")}
+              placeholderTextColor={colors.mutedForeground}
+              returnKeyType="search"
+              autoCorrect={false}
+              style={[styles.searchInput, { color: colors.foreground, fontFamily: "PlusJakartaSans_400Regular" }]}
+            />
+            {searchQuery.length > 0 ? (
+              <TouchableOpacity
+                testID="services-clear-search"
+                accessibilityRole="button"
+                accessibilityLabel={t("services.clearSearch")}
+                onPress={() => setSearchQuery("")}
+                style={styles.clearSearch}
+              >
+                <Feather name="x-circle" size={17} color={colors.mutedForeground} />
+              </TouchableOpacity>
+            ) : null}
+          </View>
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.categoryFilters}
+            keyboardShouldPersistTaps="handled"
+          >
+            <TouchableOpacity
+              testID="services-category-all"
+              accessibilityRole="button"
+              accessibilityState={{ selected: selectedCategoryId === null }}
+              onPress={() => setSelectedCategoryId(null)}
+              style={[
+                styles.categoryChip,
+                {
+                  backgroundColor: selectedCategoryId === null ? colors.primary : colors.card,
+                  borderColor: selectedCategoryId === null ? colors.primary : colors.border,
+                },
+              ]}
+            >
+              <Text style={{ color: selectedCategoryId === null ? colors.primaryForeground : colors.foreground, fontFamily: "PlusJakartaSans_600SemiBold", fontSize: 12 }}>
+                {t("services.allCategories")}
+              </Text>
+            </TouchableOpacity>
+            {categories.map((category) => {
+              const selected = selectedCategoryId === category.id;
+              return (
+                <TouchableOpacity
+                  key={category.id}
+                  testID={`services-category-${category.id}`}
+                  accessibilityRole="button"
+                  accessibilityState={{ selected }}
+                  onPress={() => setSelectedCategoryId(selected ? null : category.id)}
+                  style={[
+                    styles.categoryChip,
+                    {
+                      backgroundColor: selected ? colors.primary : colors.card,
+                      borderColor: selected ? colors.primary : colors.border,
+                    },
+                  ]}
+                >
+                  <Text numberOfLines={1} style={{ color: selected ? colors.primaryForeground : colors.foreground, fontFamily: "PlusJakartaSans_500Medium", fontSize: 12 }}>
+                    {category.name}
+                  </Text>
+                </TouchableOpacity>
+              );
+            })}
+          </ScrollView>
+        </View>
+        <FlatList
+          data={visibleServices}
+          renderItem={renderItem}
+          keyExtractor={(item) => item.id}
+          contentContainerStyle={{
+            paddingHorizontal: 12,
+            paddingTop: 2,
+            paddingBottom: 96 + insets.bottom,
+            flexGrow: 1,
+          }}
+          keyboardShouldPersistTaps="handled"
+          keyboardDismissMode="on-drag"
+          refreshControl={
+            <RefreshControl refreshing={isRefetching} onRefresh={refetch} />
+          }
+          ListEmptyComponent={
+            isLoading ? null : services?.length ? (
+              <View style={styles.empty}>
+                <Feather name="search" size={34} color={colors.mutedForeground} />
+                <Text style={[styles.emptyTitle, { color: colors.foreground, fontFamily: "PlusJakartaSans_700Bold" }]}>
+                  {t("services.noMatches")}
+                </Text>
+                <Text style={[styles.emptyHint, { color: colors.mutedForeground, fontFamily: "PlusJakartaSans_400Regular" }]}>
+                  {t("services.noMatchesHint")}
+                </Text>
+              </View>
+            ) : (
             <View style={styles.empty}>
               <Feather
                 name="inbox"
@@ -226,9 +360,10 @@ function ServicesContent() {
                 style={{ marginTop: 16 }}
               />
             </View>
-          )
-        }
-      />
+            )
+          }
+        />
+      </KeyboardAvoidingView>
     </View>
   );
 }
@@ -236,13 +371,20 @@ function ServicesContent() {
 const styles = StyleSheet.create({
   container: { flex: 1 },
   headerActions: { flexDirection: "row" },
-  card: { padding: 17, marginBottom: 12, borderRadius: 20, borderWidth: 1 },
-  cardRow: { flexDirection: "row", alignItems: "center", gap: 12 },
-  title: { fontSize: 16 },
-  metaRow: { flexDirection: "row", alignItems: "center", gap: 6, marginTop: 6 },
-  price: { fontSize: 14 },
+  listArea: { flex: 1 },
+  filters: { paddingHorizontal: 16, paddingBottom: 6 },
+  searchBox: { height: 42, borderWidth: 1, borderRadius: 14, paddingHorizontal: 12, flexDirection: "row", alignItems: "center", gap: 8 },
+  searchInput: { flex: 1, height: "100%", fontSize: 14, paddingVertical: 0 },
+  clearSearch: { padding: 4 },
+  categoryFilters: { gap: 7, paddingVertical: 8, paddingRight: 4 },
+  categoryChip: { maxWidth: 180, minHeight: 30, paddingHorizontal: 11, paddingVertical: 6, borderRadius: 999, borderWidth: 1, justifyContent: "center" },
+  card: { padding: 11, marginBottom: 7, borderRadius: 16, borderWidth: 1 },
+  cardRow: { flexDirection: "row", alignItems: "center", gap: 9 },
+  title: { fontSize: 15 },
+  metaRow: { flexDirection: "row", alignItems: "center", gap: 5, marginTop: 4 },
+  price: { fontSize: 13 },
   empty: { alignItems: "center", paddingVertical: 64, paddingHorizontal: 24 },
-  emptyTitle: { fontSize: 18, marginTop: 16 },
+  emptyTitle: { fontSize: 17, marginTop: 12 },
   emptyHint: { fontSize: 14, marginTop: 6, textAlign: "center" },
   promptCard: {
     padding: 24,

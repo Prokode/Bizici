@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import { ProductGallery } from "@/components/ProductGallery";
 import {
   StyleSheet,
@@ -10,7 +10,10 @@ import {
   Switch,
   Platform,
   Alert,
+  ScrollView,
+  TextInput,
 } from "react-native";
+import { KeyboardAvoidingView } from "react-native-keyboard-controller";
 import { useTranslation } from "react-i18next";
 import { useColors } from "@/hooks/useColors";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -28,7 +31,6 @@ import { useShopId } from "@/hooks/useShopId";
 import { Feather } from "@expo/vector-icons";
 import { Card } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
-import { Button } from "@/components/ui/Button";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { HeaderSummary } from "@/components/HeaderSummary";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -60,6 +62,57 @@ export default function InventoryScreen() {
   const deleteProduct = useDeleteProduct();
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [deleteErrorId, setDeleteErrorId] = useState<string | null>(null);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [selectedCategoryId, setSelectedCategoryId] = useState<string | null>(null);
+  const noCategoryId = "__no_category__";
+
+  const categories = useMemo(() => {
+    const categoryMap = new Map<string, string>();
+    let hasUncategorized = false;
+
+    for (const product of products ?? []) {
+      if (product.categories?.length) {
+        for (const category of product.categories) categoryMap.set(category.id, category.name);
+      } else if (product.category?.trim()) {
+        const legacyCategory = product.category.trim();
+        categoryMap.set(`legacy:${legacyCategory.toLocaleLowerCase()}`, legacyCategory);
+      } else {
+        hasUncategorized = true;
+      }
+    }
+
+    const values = [...categoryMap].map(([id, name]) => ({ id, name }));
+    if (hasUncategorized) values.push({ id: noCategoryId, name: t("inventory.noCategory") });
+    return values.sort((a, b) => a.name.localeCompare(b.name, i18n.language));
+  }, [i18n.language, products, t]);
+
+  const visibleProducts = useMemo(() => {
+    const normalizedQuery = searchQuery.trim().toLocaleLowerCase();
+    return (products ?? []).filter((product) => {
+      const matchesCategory =
+        selectedCategoryId === null ||
+        (selectedCategoryId === noCategoryId
+          ? !product.categories?.length && !product.category?.trim()
+          : product.categories?.some((category) => category.id === selectedCategoryId) ||
+            (product.category?.trim() &&
+              `legacy:${product.category.trim().toLocaleLowerCase()}` === selectedCategoryId));
+      if (!matchesCategory) return false;
+      if (!normalizedQuery) return true;
+
+      const searchableText = [
+        product.name,
+        product.brand,
+        product.description,
+        product.category,
+        ...(product.categories ?? []).map((category) => category.name),
+        ...(product.tags ?? []),
+      ]
+        .filter(Boolean)
+        .join(" ")
+        .toLocaleLowerCase();
+      return searchableText.includes(normalizedQuery);
+    });
+  }, [products, searchQuery, selectedCategoryId]);
 
   const handleEdit = (id: string) => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
@@ -134,7 +187,7 @@ export default function InventoryScreen() {
       <View style={styles.cardHeader}>
         {firstPhoto ? (
           <View style={[styles.thumb, { borderRadius: colors.radius, backgroundColor: colors.muted }]}>
-            <ProductGallery photos={item.photos?.length ? item.photos : [firstPhoto]} label={item.name} height={56} />
+            <ProductGallery photos={item.photos?.length ? item.photos : [firstPhoto]} label={item.name} height={46} />
           </View>
         ) : null}
         <View style={styles.cardTitleArea}>
@@ -143,8 +196,8 @@ export default function InventoryScreen() {
               style={{
                 color: colors.mutedForeground,
                 fontFamily: "PlusJakartaSans_500Medium",
-                fontSize: 12,
-                marginBottom: 2,
+                fontSize: 10,
+                marginBottom: 1,
                 textTransform: "uppercase",
                 letterSpacing: 0.5,
               }}
@@ -152,67 +205,67 @@ export default function InventoryScreen() {
               {item.brand}
             </Text>
           ) : null}
-          <Text style={[styles.productName, { color: colors.foreground, fontFamily: "PlusJakartaSans_700Bold" }]}>
+          <Text
+            numberOfLines={1}
+            style={[styles.productName, { color: colors.foreground, fontFamily: "PlusJakartaSans_700Bold" }]}
+          >
             {item.name}
           </Text>
-          <Text style={[styles.productCategory, { color: colors.mutedForeground, fontFamily: "PlusJakartaSans_400Regular" }]}>
+          <Text
+            numberOfLines={1}
+            style={[styles.productCategory, { color: colors.mutedForeground, fontFamily: "PlusJakartaSans_400Regular" }]}
+          >
             {categoryLabel}
           </Text>
         </View>
-        <Text style={[styles.productPrice, { color: colors.foreground, fontFamily: "PlusJakartaSans_600SemiBold" }]}>
-          {item.price != null
-            ? formatShopPrice(item.price, shop?.currency, i18n.language)
-            : t("inventory.priceNotSet")}
-        </Text>
       </View>
-
-      {item.tags && item.tags.length > 0 && (
-        <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6, marginBottom: 12 }}>
-          {item.tags.map((tag) => (
-            <View key={tag} style={{ backgroundColor: colors.muted, paddingHorizontal: 8, paddingVertical: 4, borderRadius: 12 }}>
-              <Text style={{ fontSize: 12, color: colors.mutedForeground }}>{tag}</Text>
-            </View>
-          ))}
-        </View>
-      )}
 
       <View style={styles.cardFooter}>
         <View style={styles.stockToggle}>
           <Switch
+            testID={`product-stock-${item.id}`}
             value={item.stockStatus === "in_stock"}
             onValueChange={() => handleToggleStock(item.id, item.stockStatus)}
             trackColor={{ false: colors.muted, true: colors.success || colors.primary }}
             thumbColor={colors.background}
           />
-          <Badge variant={item.stockStatus === "in_stock" ? "success" : "destructive"} style={{ marginLeft: 8 }}>
+          <Badge
+            variant={item.stockStatus === "in_stock" ? "success" : "destructive"}
+            style={{ marginLeft: 2, paddingHorizontal: 7, paddingVertical: 3 }}
+          >
             {item.stockStatus === "in_stock" ? t("inventory.inStock") : t("inventory.outOfStock")}
           </Badge>
         </View>
+        <Text numberOfLines={1} style={[styles.productPrice, { color: colors.foreground, fontFamily: "PlusJakartaSans_600SemiBold" }]}>
+          {item.price != null
+            ? formatShopPrice(item.price, shop?.currency, i18n.language)
+            : t("inventory.priceNotSet")}
+        </Text>
         <View style={styles.itemActions}>
-          <Button
-            title={t("inventory.edit")}
-            variant="secondary"
-            size="sm"
-            numberOfLines={1}
+          <TouchableOpacity
+            testID={`product-edit-${item.id}`}
             accessibilityLabel={t("inventory.editA11y", { name: item.name })}
-            icon={<Feather name="edit-2" size={16} color={colors.secondaryForeground} />}
+            accessibilityRole="button"
             disabled={deletingId === item.id}
             onPress={() => handleEdit(item.id)}
             style={styles.itemActionBtn}
-          />
-          <Button
-            title={t("inventory.delete")}
-            variant="outline"
-            size="sm"
-            numberOfLines={1}
+          >
+            <Feather name="edit-2" size={17} color={colors.primary} />
+          </TouchableOpacity>
+          <TouchableOpacity
+            testID={`product-delete-${item.id}`}
             accessibilityLabel={t("inventory.deleteA11y", { name: item.name })}
-            icon={<Feather name="trash-2" size={16} color={colors.destructive} />}
-            textStyle={{ color: colors.destructive }}
-            loading={deletingId === item.id}
+            accessibilityRole="button"
             disabled={!!deletingId && deletingId !== item.id}
             onPress={() => confirmDelete(item)}
-            style={{ ...styles.itemActionBtn, borderColor: colors.destructive }}
-          />
+            style={styles.itemActionBtn}
+          >
+            {deletingId === item.id ? (
+              <Feather name="loader" size={17} color={colors.destructive} />
+            ) : (
+              <Feather name="trash-2" size={17} color={colors.destructive} />
+            )}
+          </TouchableOpacity>
         </View>
       </View>
       {deleteErrorId === item.id && (
@@ -228,10 +281,10 @@ export default function InventoryScreen() {
 
   if (isProductsLoading) {
     return (
-      <View style={[styles.container, { backgroundColor: colors.background }]}>
-        <View style={styles.content}>
-          <Skeleton height={100} style={{ marginBottom: 16 }} />
-          <Skeleton height={100} style={{ marginBottom: 16 }} />
+    <View style={[styles.container, { backgroundColor: colors.background }]}>
+      <View style={styles.content}>
+          <Skeleton height={76} style={{ marginBottom: 10 }} />
+          <Skeleton height={76} style={{ marginBottom: 10 }} />
           <Skeleton height={100} />
         </View>
       </View>
@@ -239,30 +292,109 @@ export default function InventoryScreen() {
   }
 
   return (
-    <View style={[styles.container, { backgroundColor: colors.background }]}>
+    <KeyboardAvoidingView
+      style={[styles.container, { backgroundColor: colors.background }]}
+      behavior="padding"
+    >
+      <HeaderSummary shopId={shopId as string} />
+      <View style={styles.filters}>
+        <View style={[styles.searchBox, { backgroundColor: colors.muted, borderColor: colors.border }]}>
+          <Feather name="search" size={17} color={colors.mutedForeground} />
+          <TextInput
+            testID="inventory-search"
+            accessibilityLabel={t("inventory.searchPlaceholder")}
+            value={searchQuery}
+            onChangeText={setSearchQuery}
+            placeholder={t("inventory.searchPlaceholder")}
+            placeholderTextColor={colors.mutedForeground}
+            returnKeyType="search"
+            autoCorrect={false}
+            style={[styles.searchInput, { color: colors.foreground, fontFamily: "PlusJakartaSans_400Regular" }]}
+          />
+          {searchQuery.length > 0 ? (
+            <TouchableOpacity
+              testID="inventory-clear-search"
+              accessibilityRole="button"
+              accessibilityLabel={t("inventory.clearSearch")}
+              onPress={() => setSearchQuery("")}
+              style={styles.clearSearch}
+            >
+              <Feather name="x-circle" size={17} color={colors.mutedForeground} />
+            </TouchableOpacity>
+          ) : null}
+        </View>
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={styles.categoryFilters}
+          keyboardShouldPersistTaps="handled"
+        >
+          <TouchableOpacity
+            testID="inventory-category-all"
+            accessibilityRole="button"
+            accessibilityState={{ selected: selectedCategoryId === null }}
+            onPress={() => setSelectedCategoryId(null)}
+            style={[
+              styles.categoryChip,
+              {
+                backgroundColor: selectedCategoryId === null ? colors.primary : colors.card,
+                borderColor: selectedCategoryId === null ? colors.primary : colors.border,
+              },
+            ]}
+          >
+            <Text style={{ color: selectedCategoryId === null ? colors.primaryForeground : colors.foreground, fontFamily: "PlusJakartaSans_600SemiBold", fontSize: 12 }}>
+              {t("inventory.allCategories")}
+            </Text>
+          </TouchableOpacity>
+          {categories.map((category) => {
+            const selected = selectedCategoryId === category.id;
+            return (
+              <TouchableOpacity
+                key={category.id}
+                testID={`inventory-category-${category.id}`}
+                accessibilityRole="button"
+                accessibilityState={{ selected }}
+                onPress={() => setSelectedCategoryId(selected ? null : category.id)}
+                style={[
+                  styles.categoryChip,
+                  {
+                    backgroundColor: selected ? colors.primary : colors.card,
+                    borderColor: selected ? colors.primary : colors.border,
+                  },
+                ]}
+              >
+                <Text numberOfLines={1} style={{ color: selected ? colors.primaryForeground : colors.foreground, fontFamily: "PlusJakartaSans_500Medium", fontSize: 12 }}>
+                  {category.name}
+                </Text>
+              </TouchableOpacity>
+            );
+          })}
+        </ScrollView>
+      </View>
       <FlatList
-        data={products || []}
+        data={visibleProducts}
         keyExtractor={(item) => item.id}
         renderItem={renderItem}
         extraData={`${deletingId}:${deleteErrorId}`}
         contentContainerStyle={[
           styles.content,
-          Platform.OS === "web" && { paddingTop: 67, paddingBottom: 84 + 100 },
+          Platform.OS === "web" && { paddingTop: 4, paddingBottom: 84 + 100 },
           Platform.OS !== "web" && { paddingBottom: 100 },
         ]}
-        ListHeaderComponent={<HeaderSummary shopId={shopId as string} />}
         ListEmptyComponent={
           <View style={styles.emptyContainer}>
-            <Feather name="package" size={48} color={colors.mutedForeground} style={{ marginBottom: 16 }} />
+            <Feather name={products?.length ? "search" : "package"} size={36} color={colors.mutedForeground} style={{ marginBottom: 12 }} />
             <Text style={[styles.emptyTitle, { color: colors.foreground, fontFamily: "PlusJakartaSans_700Bold" }]}>
-              {t("inventory.emptyTitle")}
+              {products?.length ? t("inventory.noMatches") : t("inventory.emptyTitle")}
             </Text>
             <Text style={[styles.emptyDesc, { color: colors.mutedForeground, fontFamily: "PlusJakartaSans_400Regular" }]}>
-              {t("inventory.emptyHint")}
+              {products?.length ? t("inventory.noMatchesHint") : t("inventory.emptyHint")}
             </Text>
           </View>
         }
         refreshControl={<RefreshControl refreshing={isRefetching} onRefresh={refetch} tintColor={colors.primary} />}
+        keyboardShouldPersistTaps="handled"
+        keyboardDismissMode="on-drag"
       />
 
       <TouchableOpacity
@@ -281,27 +413,33 @@ export default function InventoryScreen() {
           {t("inventory.addProduct")}
         </Text>
       </TouchableOpacity>
-    </View>
+    </KeyboardAvoidingView>
   );
 }
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
-  content: { padding: 16, paddingTop: 8 },
-  card: { padding: 18, marginBottom: 14, borderRadius: 22, borderWidth: 1 },
-  cardHeader: { flexDirection: "row", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 16 },
-  thumb: { width: 56, height: 56, marginRight: 12 },
-  cardTitleArea: { flex: 1, paddingRight: 16 },
-  productName: { fontSize: 18, marginBottom: 4 },
-  productCategory: { fontSize: 14 },
-  productPrice: { fontSize: 18 },
-  cardFooter: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", rowGap: 12, columnGap: 8 },
-  itemActions: { flexDirection: "row", gap: 8, flexGrow: 1, justifyContent: "flex-end" },
-  itemActionBtn: { minHeight: 40, minWidth: 96, flexShrink: 1 },
+  content: { paddingHorizontal: 12, paddingTop: 4 },
+  filters: { paddingHorizontal: 16, paddingBottom: 6 },
+  searchBox: { height: 42, borderWidth: 1, borderRadius: 14, paddingHorizontal: 12, flexDirection: "row", alignItems: "center", gap: 8 },
+  searchInput: { flex: 1, height: "100%", fontSize: 14, paddingVertical: 0 },
+  clearSearch: { padding: 4 },
+  categoryFilters: { gap: 7, paddingVertical: 8, paddingRight: 4 },
+  categoryChip: { maxWidth: 180, minHeight: 30, paddingHorizontal: 11, paddingVertical: 6, borderRadius: 999, borderWidth: 1, justifyContent: "center" },
+  card: { padding: 10, marginBottom: 8, borderRadius: 16, borderWidth: 1 },
+  cardHeader: { flexDirection: "row", alignItems: "center", marginBottom: 7 },
+  thumb: { width: 46, height: 46, marginRight: 9, overflow: "hidden" },
+  cardTitleArea: { flex: 1, minWidth: 0 },
+  productName: { fontSize: 15, marginBottom: 1 },
+  productCategory: { fontSize: 12 },
+  productPrice: { fontSize: 12, flexShrink: 1, textAlign: "right", marginHorizontal: 4 },
+  cardFooter: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 2 },
+  itemActions: { flexDirection: "row", alignItems: "center", gap: 2 },
+  itemActionBtn: { width: 36, height: 36, alignItems: "center", justifyContent: "center" },
   stockToggle: { flexDirection: "row", alignItems: "center" },
-  emptyContainer: { alignItems: "center", justifyContent: "center", paddingVertical: 64, paddingHorizontal: 32 },
-  emptyTitle: { fontSize: 20, marginBottom: 8, textAlign: "center" },
-  emptyDesc: { fontSize: 16, textAlign: "center" },
+  emptyContainer: { alignItems: "center", justifyContent: "center", paddingVertical: 42, paddingHorizontal: 24 },
+  emptyTitle: { fontSize: 17, marginBottom: 6, textAlign: "center" },
+  emptyDesc: { fontSize: 13, textAlign: "center" },
   fab: {
     position: "absolute",
     right: 16,
