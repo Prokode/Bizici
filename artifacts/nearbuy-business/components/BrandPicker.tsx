@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from "react";
-import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { Feather } from "@expo/vector-icons";
 import { useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
@@ -37,8 +37,7 @@ export function BrandPicker({ shopId, value, onChange }: Props) {
   const normalizedQuery = brandKey(query);
   const filteredBrands = useMemo(
     () => brands
-      .filter((brand) => !normalizedQuery || brandKey(brand.name).includes(normalizedQuery))
-      .slice(0, 8),
+      .filter((brand) => !normalizedQuery || brandKey(brand.name).includes(normalizedQuery)),
     [brands, normalizedQuery],
   );
   const exactMatch = brands.some((brand) => brandKey(brand.name) === normalizedQuery);
@@ -116,37 +115,43 @@ export function BrandPicker({ shopId, value, onChange }: Props) {
 
       {isOpen ? (
         <View style={[styles.options, { backgroundColor: colors.card, borderColor: colors.border }]}>
-          {filteredBrands.map((brand) => (
-            <Pressable
-              key={brand.name}
-              testID={`product-brand-option-${brandKey(brand.name).replace(/[^a-z0-9]+/g, "-")}`}
-              accessibilityRole="button"
-              onPress={() => select(brand.name)}
-              style={({ pressed }) => [styles.option, { borderBottomColor: colors.border, opacity: pressed ? 0.7 : 1 }]}
-            >
-              <Text style={[styles.optionText, { color: colors.foreground, fontFamily: "PlusJakartaSans_500Medium" }]}>
-                {brand.name}
-              </Text>
-              {brandKey(value) === brandKey(brand.name) ? <Feather name="check" size={17} color={colors.primary} /> : null}
-            </Pressable>
-          ))}
-          {normalizedQuery && !exactMatch ? (
-            <Pressable
-              testID="product-brand-add"
-              accessibilityRole="button"
-              onPress={addBrand}
-              disabled={createBrand.isPending}
-              style={({ pressed }) => [styles.addOption, { opacity: pressed || createBrand.isPending ? 0.7 : 1 }]}
-            >
-              <Feather name="plus-circle" size={17} color={colors.primary} />
-              <Text style={[styles.optionText, { color: colors.primary, fontFamily: "PlusJakartaSans_600SemiBold" }]}>
-                {t("addProduct.brandAdd", { name: query.trim() })}
-              </Text>
-            </Pressable>
-          ) : null}
-          {!isLoading && filteredBrands.length === 0 && !normalizedQuery ? (
-            <Text style={[styles.empty, { color: colors.mutedForeground }]}>{t("addProduct.brandEmpty")}</Text>
-          ) : null}
+          <ScrollView
+            keyboardShouldPersistTaps="handled"
+            nestedScrollEnabled
+            style={styles.optionsScroll}
+          >
+            {filteredBrands.map((brand) => (
+              <Pressable
+                key={brand.name}
+                testID={`product-brand-option-${brandKey(brand.name).replace(/[^a-z0-9]+/g, "-")}`}
+                accessibilityRole="button"
+                onPress={() => select(brand.name)}
+                style={({ pressed }) => [styles.option, { borderBottomColor: colors.border, opacity: pressed ? 0.7 : 1 }]}
+              >
+                <Text style={[styles.optionText, { color: colors.foreground, fontFamily: "PlusJakartaSans_500Medium" }]}>
+                  {brand.name}
+                </Text>
+                {brandKey(value) === brandKey(brand.name) ? <Feather name="check" size={17} color={colors.primary} /> : null}
+              </Pressable>
+            ))}
+            {normalizedQuery && !exactMatch ? (
+              <Pressable
+                testID="product-brand-add"
+                accessibilityRole="button"
+                onPress={addBrand}
+                disabled={createBrand.isPending}
+                style={({ pressed }) => [styles.addOption, { opacity: pressed || createBrand.isPending ? 0.7 : 1 }]}
+              >
+                <Feather name="plus-circle" size={17} color={colors.primary} />
+                <Text style={[styles.optionText, { color: colors.primary, fontFamily: "PlusJakartaSans_600SemiBold" }]}>
+                  {t("addProduct.brandAdd", { name: query.trim() })}
+                </Text>
+              </Pressable>
+            ) : null}
+            {!isLoading && filteredBrands.length === 0 && !normalizedQuery ? (
+              <Text style={[styles.empty, { color: colors.mutedForeground }]}>{t("addProduct.brandEmpty")}</Text>
+            ) : null}
+          </ScrollView>
         </View>
       ) : null}
       {createError ? <Text style={[styles.error, { color: colors.destructive }]}>{t("addProduct.brandCreateError")}</Text> : null}
@@ -160,6 +165,7 @@ const styles = StyleSheet.create({
   inputWrap: { minHeight: 50, borderWidth: 1, paddingHorizontal: 14, flexDirection: "row", alignItems: "center", gap: 9 },
   input: { flex: 1, minWidth: 0, fontSize: 16, paddingVertical: 12 },
   options: { marginTop: 6, borderWidth: 1, borderRadius: 14, overflow: "hidden" },
+  optionsScroll: { maxHeight: 280 },
   option: { minHeight: 42, paddingHorizontal: 12, flexDirection: "row", alignItems: "center", justifyContent: "space-between", borderBottomWidth: StyleSheet.hairlineWidth },
   optionText: { fontSize: 14 },
   addOption: { minHeight: 44, paddingHorizontal: 12, flexDirection: "row", alignItems: "center", gap: 9 },

@@ -40,6 +40,7 @@ import {
 } from "@workspace/api-client-react";
 
 const FALLBACK = { lat: 48.8566, lng: 2.3522 };
+const MAX_VISIBLE_BRAND_FILTERS = 12;
 
 type Mode = "products" | "services";
 
@@ -210,6 +211,7 @@ export default function SearchTab() {
       staleTime: 5 * 60_000,
     },
   });
+  const visibleBrands = brands.slice(0, MAX_VISIBLE_BRAND_FILTERS);
 
   const servicesParams: SearchServicesParams = {
     latitude: center?.lat ?? 0,
@@ -377,7 +379,7 @@ export default function SearchTab() {
                 <Text style={{ color: colors.mutedForeground, fontSize: 12 }}>{t("search.loadingBrands")}</Text>
               </View>
             ) : null}
-            {selectedBrand && !brands.some((brand) => brand.name === selectedBrand) ? (
+            {selectedBrand && !visibleBrands.some((brand) => brand.name === selectedBrand) ? (
               <CategoryChip
                 label={selectedBrand}
                 icon="tag"
@@ -387,7 +389,7 @@ export default function SearchTab() {
                 testID="marketplace-brand-selected"
               />
             ) : null}
-            {brands.map((brand: BrandOption) => (
+            {visibleBrands.map((brand: BrandOption) => (
               <CategoryChip
                 key={brand.name}
                 label={brand.name}

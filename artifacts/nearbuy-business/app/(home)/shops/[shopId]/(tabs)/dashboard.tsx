@@ -31,7 +31,15 @@ function StatCard({ icon, label, value, hint, tint }: StatCardProps) {
   const colors = useColors();
   const accent = tint ?? colors.primary;
   return (
-    <Card style={styles.statCard}>
+    <Card
+      style={[
+        styles.statCard,
+        {
+          backgroundColor: accent + "12",
+          borderColor: accent + "55",
+        },
+      ]}
+    >
       <View style={[styles.iconBubble, { backgroundColor: accent + "22" }]}>
         <Feather name={icon} size={18} color={accent} />
       </View>
@@ -46,7 +54,7 @@ function StatCard({ icon, label, value, hint, tint }: StatCardProps) {
       <Text
         style={[
           styles.statValue,
-          { color: colors.foreground, fontFamily: "PlusJakartaSans_700Bold" },
+          { color: accent, fontFamily: "PlusJakartaSans_700Bold" },
         ]}
       >
         {value}
@@ -216,7 +224,7 @@ export default function DashboardScreen() {
               ? t("dashboard.outOfStockNeed")
               : t("dashboard.outOfStockOk")
           }
-          tint={data.outOfStockCount > 0 ? colors.warning : colors.primary}
+          tint={data.outOfStockCount > 0 ? colors.destructive : colors.success}
         />
         <StatCard
           icon="message-circle"
@@ -227,14 +235,14 @@ export default function DashboardScreen() {
               ? t("dashboard.conversationsUnread", { count: data.unreadCount })
               : t("dashboard.conversationsAllRead")
           }
-          tint={data.unreadCount > 0 ? colors.primary : colors.mutedForeground}
+          tint={data.unreadCount > 0 ? colors.brandNavy : colors.brandGreen}
         />
         <StatCard
           icon="send"
           label={t("dashboard.messagesReceived")}
           value={data.messages7d}
           hint={t("dashboard.messagesReceivedHint")}
-          tint={colors.primary}
+          tint={colors.brandGreen}
         />
         <StatCard
           icon="star"
@@ -248,19 +256,27 @@ export default function DashboardScreen() {
           label={t("dashboard.nearbyRequests")}
           value={data.activeRequestsCount}
           hint={t("dashboard.nearbyRequestsHint")}
-          tint={colors.primary}
+          tint={colors.secondary}
         />
       </View>
 
-      <Card style={styles.activityCard}>
+      <Card
+        style={[
+          styles.activityCard,
+          {
+            backgroundColor: colors.secondary + "10",
+            borderColor: colors.secondary + "55",
+          },
+        ]}
+      >
         <View style={styles.activityRow}>
           <View
             style={[
               styles.iconBubble,
-              { backgroundColor: colors.primary + "22" },
+              { backgroundColor: colors.secondary + "22" },
             ]}
           >
-            <Feather name="clock" size={18} color={colors.primary} />
+            <Feather name="clock" size={18} color={colors.secondary} />
           </View>
           <View style={{ flex: 1 }}>
             <Text
