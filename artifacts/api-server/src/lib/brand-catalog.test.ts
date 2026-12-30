@@ -4,7 +4,7 @@ import { buildBrandOptions, DEFAULT_BRANDS } from "./brand-catalog";
 
 test("starter catalog covers common product categories", () => {
   const names = new Set(DEFAULT_BRANDS.map((name) => name.toLocaleLowerCase()));
-  assert.ok(DEFAULT_BRANDS.length >= 100);
+  assert.ok(DEFAULT_BRANDS.length >= 200);
   for (const name of [
     "Adidas",
     "Bata",
@@ -15,6 +15,11 @@ test("starter catalog covers common product categories", () => {
     "Nivea",
     "Pampers",
     "Chiquita",
+    "Porsche",
+    "Nvidia",
+    "Cartier",
+    "Gatorade",
+    "Purina",
   ]) {
     assert.ok(names.has(name.toLocaleLowerCase()), `${name} should be suggested`);
   }

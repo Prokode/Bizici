@@ -10,3 +10,4 @@
 - [API test runner](api-test-runner.md) — isolate pure logic from workspace services so focused Node tests need no new runtime package.
 - [Karma referral direction](karma-referral-direction.md) — Karma is paused in mobile UI; a future referral reward should follow verified shop activation, with wallet payouts treated as a separate country-by-country decision.
 - [Product detail marketplace flow](product-detail-marketplace-flow.md) — keep product inquiries in seller chat; show listed colors and sizes as attributes, not selectable inventory variants.
+- [Product brand catalog sources](product-brand-catalog-sources.md) — curate imported lists for actual consumer product brands; global company rankings contain many irrelevant institutions and groups.

@@ -9,6 +9,7 @@ export const DEFAULT_BRANDS = [
   "Gap", "Gucci", "H&M", "Hermès", "Hugo Boss", "Kiabi", "Lacoste",
   "Levi's", "Louis Vuitton", "Mango", "New Look", "Nike", "Puma",
   "Ralph Lauren", "Shein", "Tommy Hilfiger", "Uniqlo", "Zara",
+  "Burberry", "Cartier", "Coach", "Dior", "Rolex", "Tiffany & Co.",
   // Shoes
   "Aldo", "Bata", "Birkenstock", "Clarks", "Crocs", "Dr. Martens",
   "Geox", "New Balance", "Skechers", "Timberland", "Vans",
@@ -16,8 +17,8 @@ export const DEFAULT_BRANDS = [
   "Audi", "BMW", "BYD", "Chevrolet", "Dacia", "Ford", "Honda",
   "Hyundai", "Isuzu", "Jeep", "Kia", "Land Rover", "Lexus", "Mazda",
   "Mercedes-Benz", "Mitsubishi", "Nissan", "Peugeot", "Renault",
-  "Subaru", "Suzuki", "Tata Motors", "Tesla", "Toyota", "Volkswagen",
-  "Volvo",
+  "Porsche", "Subaru", "Suzuki", "Tata Motors", "Tesla", "Toyota",
+  "Volkswagen", "Volvo", "Buick", "Cadillac", "Ferrari", "Geely", "Haval",
   // Motorcycles and scooters
   "Aprilia", "Bajaj", "BMW Motorrad", "Ducati", "Harley-Davidson",
   "Hero", "KTM", "Piaggio", "Royal Enfield", "TVS", "Vespa", "Yamaha",
@@ -25,25 +26,32 @@ export const DEFAULT_BRANDS = [
   "Acer", "Anker", "Apple", "Asus", "Canon", "Dell", "DJI", "Hisense",
   "Huawei", "Infinix", "itel", "JBL", "Lenovo", "LG", "Logitech",
   "Motorola", "Nikon", "Nokia", "OnePlus", "Oppo", "Philips", "Realme",
-  "Samsung", "Sony", "Tecno", "TCL", "Vivo", "Xiaomi",
+  "Samsung", "Sony", "Tecno", "TCL", "Vivo", "Xiaomi", "HP", "Intel",
+  "Nvidia", "Nintendo", "PlayStation", "Xbox",
   // Home appliances and household goods
   "Beko", "Black+Decker", "Bosch", "Electrolux", "Haier", "Midea",
   "Moulinex", "Panasonic", "Rowenta", "Sharp", "Siemens", "Tefal",
-  "Whirlpool",
+  "Whirlpool", "Daikin", "Gree", "Hitachi",
   // Beauty and personal care
   "Avène", "CeraVe", "Dove", "Fenty Beauty", "Garnier", "Kiko Milano",
   "La Roche-Posay", "Lamazuna", "L'Oréal Paris", "MAC", "Maybelline",
   "Neutrogena", "Nivea", "Olay", "The Ordinary", "Vaseline",
-  "Yves Rocher",
+  "Yves Rocher", "Clinique", "Estée Lauder", "Guerlain", "Gillette",
   // Sports and outdoor
   "Asics", "Decathlon", "Fila", "Kipsta", "Quechua", "Reebok",
   "The North Face", "Under Armour",
   // Baby and children's products
   "Chicco", "Huggies", "Johnson's Baby", "Mustela", "Pampers",
   "Philips Avent",
+  // Pet products
+  "Purina",
   // Food and drinks
   "Chiquita", "Coca-Cola", "Danone", "FanMilk", "Nestlé", "Pepsi",
-  "San Benedetto", "Sprite",
+  "San Benedetto", "Sprite", "Budweiser", "Corona", "Domino's Pizza",
+  "Dunkin'", "Gatorade", "Heineken", "Kellogg's", "KFC", "Lay's",
+  "McDonald's", "Mengniu", "Moutai", "Monster", "Nescafé", "Quaker",
+  "Red Bull", "Starbucks", "Subway", "Taco Bell", "Wendy's", "Wrigley",
+  "Wuliangye", "Yili", "Pizza Hut",
   // Furniture, office, and tools
   "IKEA", "JYSK", "Makita", "Stanley", "Total", "Würth",
 ] as const;
