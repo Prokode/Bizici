@@ -10,12 +10,14 @@ import {
 import { useShopId } from "@/hooks/useShopId";
 import { useQuery } from "@tanstack/react-query";
 import { getGetShopDashboardQueryOptions } from "@workspace/api-client-react";
+import { router } from "expo-router";
 import { Feather } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTranslation } from "react-i18next";
 
 import { useColors } from "@/hooks/useColors";
 import { Card } from "@/components/ui/Card";
+import { Button } from "@/components/ui/Button";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { KycBanner } from "@/components/KycBanner";
 
@@ -298,6 +300,16 @@ export default function DashboardScreen() {
           </View>
         </View>
       </Card>
+
+      <Button
+        testID="dashboard-switch-shop"
+        title={t("profile.switchShop")}
+        variant="outline"
+        fullWidth
+        icon={<Feather name="repeat" size={18} color={colors.primary} />}
+        onPress={() => router.replace("/(home)")}
+        style={styles.switchShopButton}
+      />
     </ScrollView>
   );
 }
@@ -340,6 +352,7 @@ const styles = StyleSheet.create({
   statHint: { fontSize: 11 },
   activityCard: { padding: 16, marginTop: 4, borderRadius: 20, borderWidth: 1 },
   activityRow: { flexDirection: "row", alignItems: "center", gap: 12 },
+  switchShopButton: { marginTop: 8 },
   activityLabel: { fontSize: 12 },
   activityValue: { fontSize: 16, marginTop: 2 },
   skeletonHeader: { height: 28, width: "60%", borderRadius: 8 },
