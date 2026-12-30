@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { parseProductMessageReference } from "./productMessageReference";
+import { parseProductMessageReference } from "../../artifacts/nearbuy-business/lib/productMessageReference";
 
 test("parses product context and keeps the customer message", () => {
   assert.deepEqual(
