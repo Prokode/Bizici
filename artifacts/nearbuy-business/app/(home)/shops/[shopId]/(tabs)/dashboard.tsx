@@ -4,6 +4,7 @@ import {
   StyleSheet,
   Text,
   View,
+  Pressable,
   RefreshControl,
   ActivityIndicator,
 } from "react-native";
@@ -27,12 +28,14 @@ type StatCardProps = {
   value: string | number;
   hint?: string;
   tint?: string;
+  onPress?: () => void;
+  testID?: string;
 };
 
-function StatCard({ icon, label, value, hint, tint }: StatCardProps) {
+function StatCard({ icon, label, value, hint, tint, onPress, testID }: StatCardProps) {
   const colors = useColors();
   const accent = tint ?? colors.primary;
-  return (
+  const card = (
     <Card
       style={[
         styles.statCard,
@@ -42,8 +45,11 @@ function StatCard({ icon, label, value, hint, tint }: StatCardProps) {
         },
       ]}
     >
-      <View style={[styles.iconBubble, { backgroundColor: accent + "22" }]}>
-        <Feather name={icon} size={18} color={accent} />
+      <View style={styles.statCardTop}>
+        <View style={[styles.iconBubble, { backgroundColor: accent + "22" }]}>
+          <Feather name={icon} size={18} color={accent} />
+        </View>
+        {onPress ? <Feather name="arrow-up-right" size={16} color={accent} /> : null}
       </View>
       <Text
         style={[
@@ -72,6 +78,19 @@ function StatCard({ icon, label, value, hint, tint }: StatCardProps) {
         </Text>
       ) : null}
     </Card>
+  );
+  if (!onPress) return <View style={styles.statCardWrap}>{card}</View>;
+
+  return (
+    <Pressable
+      testID={testID}
+      accessibilityRole="button"
+      accessibilityLabel={`${label}: ${value}`}
+      onPress={onPress}
+      style={styles.statCardWrap}
+    >
+      {card}
+    </Pressable>
   );
 }
 
@@ -172,6 +191,10 @@ export default function DashboardScreen() {
     data.reviewCount > 0
       ? t("dashboard.ratingCount", { count: data.reviewCount })
       : t("dashboard.noReviews");
+  const openShopTab = (tab: "index" | "messages" | "requests") => {
+    if (!shopId) return;
+    router.navigate(`/(home)/shops/${shopId}/(tabs)/${tab}` as never);
+  };
 
   return (
     <ScrollView
@@ -216,6 +239,8 @@ export default function DashboardScreen() {
           value={data.totalProducts}
           hint={t("dashboard.productsHint", { count: data.inStockCount })}
           tint={colors.primary}
+          onPress={() => openShopTab("index")}
+          testID="dashboard-stat-products"
         />
         <StatCard
           icon="alert-triangle"
@@ -227,6 +252,8 @@ export default function DashboardScreen() {
               : t("dashboard.outOfStockOk")
           }
           tint={data.outOfStockCount > 0 ? colors.destructive : colors.success}
+          onPress={() => openShopTab("index")}
+          testID="dashboard-stat-out-of-stock"
         />
         <StatCard
           icon="message-circle"
@@ -238,6 +265,8 @@ export default function DashboardScreen() {
               : t("dashboard.conversationsAllRead")
           }
           tint={data.unreadCount > 0 ? colors.brandNavy : colors.brandGreen}
+          onPress={() => openShopTab("messages")}
+          testID="dashboard-stat-conversations"
         />
         <StatCard
           icon="send"
@@ -245,6 +274,8 @@ export default function DashboardScreen() {
           value={data.messages7d}
           hint={t("dashboard.messagesReceivedHint")}
           tint={colors.brandGreen}
+          onPress={() => openShopTab("messages")}
+          testID="dashboard-stat-messages"
         />
         <StatCard
           icon="star"
@@ -259,47 +290,59 @@ export default function DashboardScreen() {
           value={data.activeRequestsCount}
           hint={t("dashboard.nearbyRequestsHint")}
           tint={colors.secondary}
+          onPress={() => openShopTab("requests")}
+          testID="dashboard-stat-nearby-requests"
         />
       </View>
 
-      <Card
-        style={[
-          styles.activityCard,
-          {
-            backgroundColor: colors.secondary + "10",
-            borderColor: colors.secondary + "55",
-          },
-        ]}
+      <Pressable
+        testID="dashboard-last-message"
+        accessibilityRole="button"
+        accessibilityLabel={t("dashboard.lastMessage")}
+        onPress={() => openShopTab("messages")}
       >
-        <View style={styles.activityRow}>
-          <View
-            style={[
-              styles.iconBubble,
-              { backgroundColor: colors.secondary + "22" },
-            ]}
-          >
-            <Feather name="clock" size={18} color={colors.secondary} />
+        <Card
+          style={[
+            styles.activityCard,
+            {
+              backgroundColor: colors.secondary + "10",
+              borderColor: colors.secondary + "55",
+            },
+          ]}
+        >
+          <View style={styles.activityRow}>
+            <View style={styles.activityCopy}>
+              <View
+                style={[
+                  styles.iconBubble,
+                  { backgroundColor: colors.secondary + "22" },
+                ]}
+              >
+                <Feather name="clock" size={18} color={colors.secondary} />
+              </View>
+              <View style={{ flex: 1 }}>
+                <Text
+                  style={[
+                    styles.activityLabel,
+                    { color: colors.mutedForeground, fontFamily: "PlusJakartaSans_500Medium" },
+                  ]}
+                >
+                  {t("dashboard.lastMessage")}
+                </Text>
+                <Text
+                  style={[
+                    styles.activityValue,
+                    { color: colors.foreground, fontFamily: "PlusJakartaSans_700Bold" },
+                  ]}
+                >
+                  {formatRelative(data.lastMessageAt, i18n.language, t("dashboard.noMessage"))}
+                </Text>
+              </View>
+            </View>
+            <Feather name="chevron-right" size={18} color={colors.mutedForeground} />
           </View>
-          <View style={{ flex: 1 }}>
-            <Text
-              style={[
-                styles.activityLabel,
-                { color: colors.mutedForeground, fontFamily: "PlusJakartaSans_500Medium" },
-              ]}
-            >
-              {t("dashboard.lastMessage")}
-            </Text>
-            <Text
-              style={[
-                styles.activityValue,
-                { color: colors.foreground, fontFamily: "PlusJakartaSans_700Bold" },
-              ]}
-            >
-              {formatRelative(data.lastMessageAt, i18n.language, t("dashboard.noMessage"))}
-            </Text>
-          </View>
-        </View>
-      </Card>
+        </Card>
+      </Pressable>
 
       <Button
         testID="dashboard-switch-shop"
@@ -332,8 +375,10 @@ const styles = StyleSheet.create({
     flexWrap: "wrap",
     gap: 12,
   },
+  statCardWrap: { width: "47.5%" },
+  statCardTop: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   statCard: {
-    width: "47.5%",
+    width: "100%",
     padding: 16,
     gap: 6,
     minHeight: 110,
@@ -351,7 +396,8 @@ const styles = StyleSheet.create({
   statValue: { fontSize: 22, lineHeight: 26 },
   statHint: { fontSize: 11 },
   activityCard: { padding: 16, marginTop: 4, borderRadius: 20, borderWidth: 1 },
-  activityRow: { flexDirection: "row", alignItems: "center", gap: 12 },
+  activityRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12 },
+  activityCopy: { flexDirection: "row", flex: 1, alignItems: "center", gap: 12 },
   switchShopButton: { marginTop: 8 },
   activityLabel: { fontSize: 12 },
   activityValue: { fontSize: 16, marginTop: 2 },

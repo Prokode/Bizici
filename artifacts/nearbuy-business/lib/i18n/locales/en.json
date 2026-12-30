@@ -160,6 +160,8 @@
   "requests": {
     "emptyTitle": "No live requests",
     "emptyHint": "When customers nearby search for products, their requests will appear here.",
+    "loadFailed": "Nearby requests couldn't be loaded.",
+    "shopUnavailable": "Couldn't identify the selected shop.",
     "dismiss": "Dismiss",
     "confirmAvailability": "Confirm availability",
     "metersAway": "{{meters}}m away",
@@ -262,6 +264,8 @@
     "customer": "Customer",
     "noMessages": "No messages yet.",
     "replyPlaceholder": "Reply to customer…",
+    "viewProduct": "View product",
+    "viewProductA11y": "View details for {{name}}",
     "itemContextHint": "Messages starting with [Product: …] or [Service: …] refer to an item from your catalog (ref:kind:id)."
   },
   "shopList": {

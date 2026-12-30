@@ -1,8 +1,9 @@
 import React from "react";
-import { StyleSheet, Text, View, FlatList, RefreshControl, Platform } from "react-native";
+import { ActivityIndicator, StyleSheet, Text, View, FlatList, RefreshControl, Platform } from "react-native";
 import { useTranslation } from "react-i18next";
 import { useColors } from "@/hooks/useColors";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useShopId } from "@/hooks/useShopId";
 import {
   getListNearbyRequestsQueryOptions,
   getListNearbyRequestsQueryKey,
@@ -10,7 +11,6 @@ import {
   useExpireRequest,
   type BroadcastRequest,
 } from "@workspace/api-client-react";
-import { useLocalSearchParams } from "expo-router";
 import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { Feather } from "@expo/vector-icons";
@@ -20,11 +20,12 @@ export default function RequestsScreen() {
   const colors = useColors();
   const queryClient = useQueryClient();
   const { t } = useTranslation();
-  const { shopId } = useLocalSearchParams<{ shopId: string }>();
+  const shopId = useShopId();
 
   const {
     data: requests,
     isLoading,
+    isError,
     refetch,
     isRefetching,
   } = useQuery({
@@ -40,6 +41,7 @@ export default function RequestsScreen() {
   };
 
   const handleAction = (id: string, action: "confirm" | "dismiss") => {
+    if (!shopId) return;
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     const queryKey = getListNearbyRequestsQueryKey(shopId as string);
 
@@ -81,12 +83,14 @@ export default function RequestsScreen() {
 
         <View style={styles.actions}>
           <Button
+            testID={`requests-dismiss-${item.id}`}
             title={t("requests.dismiss")}
             variant="secondary"
             style={styles.actionBtn}
             onPress={() => handleAction(item.id, "dismiss")}
           />
           <Button
+            testID={`requests-confirm-${item.id}`}
             title={t("requests.confirmAvailability")}
             variant="primary"
             style={confirmActionStyle}
@@ -98,7 +102,24 @@ export default function RequestsScreen() {
     );
   };
 
-  if (!shopId) return null;
+  if (!shopId || isError) {
+    return (
+      <View style={[styles.stateContainer, { backgroundColor: colors.background }]}>
+        <Feather name="alert-circle" size={28} color={colors.destructive} />
+        <Text style={[styles.stateText, { color: colors.foreground, fontFamily: "PlusJakartaSans_500Medium" }]}>
+          {!shopId ? t("requests.shopUnavailable") : t("requests.loadFailed")}
+        </Text>
+        {shopId ? (
+          <Button
+            testID="requests-retry"
+            title={t("common.retry")}
+            onPress={() => void refetch()}
+            loading={isRefetching}
+          />
+        ) : null}
+      </View>
+    );
+  }
 
   return (
     <View style={[styles.container, { backgroundColor: colors.background }]}>
@@ -112,7 +133,11 @@ export default function RequestsScreen() {
         ]}
         refreshControl={<RefreshControl refreshing={isRefetching} onRefresh={refetch} tintColor={colors.primary} />}
         ListEmptyComponent={
-          isLoading ? null : (
+          isLoading ? (
+            <View style={styles.loadingContainer}>
+              <ActivityIndicator size="small" color={colors.primary} />
+            </View>
+          ) : (
             <View style={styles.emptyContainer}>
               <View style={[styles.emptyIconBox, { backgroundColor: colors.muted }]}>
                 <Feather name="radio" size={48} color={colors.mutedForeground} />
@@ -133,7 +158,7 @@ export default function RequestsScreen() {
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
-  listContent: { padding: 16 },
+  listContent: { flexGrow: 1, padding: 16 },
   card: { padding: 18, marginBottom: 14, borderRadius: 22, borderWidth: 1 },
   cardHeader: { flexDirection: "row", marginBottom: 16 },
   iconBox: { width: 48, height: 48, borderRadius: 24, alignItems: "center", justifyContent: "center", marginRight: 16 },
@@ -147,4 +172,7 @@ const styles = StyleSheet.create({
   emptyIconBox: { width: 96, height: 96, borderRadius: 48, alignItems: "center", justifyContent: "center", marginBottom: 24 },
   emptyTitle: { fontSize: 22, marginBottom: 8, textAlign: "center" },
   emptyDesc: { fontSize: 16, textAlign: "center", lineHeight: 24 },
+  loadingContainer: { flex: 1, alignItems: "center", justifyContent: "center", paddingVertical: 64 },
+  stateContainer: { flex: 1, alignItems: "center", justifyContent: "center", padding: 32, gap: 12 },
+  stateText: { fontSize: 15, textAlign: "center", lineHeight: 22 },
 });

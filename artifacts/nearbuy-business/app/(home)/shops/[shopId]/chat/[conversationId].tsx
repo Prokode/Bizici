@@ -34,6 +34,7 @@ import {
 import { AppointmentCard } from "@/components/AppointmentCard";
 import { AppointmentReviewModal } from "@/components/AppointmentReviewModal";
 import { useTranslation } from "react-i18next";
+import { parseProductMessageReference } from "@/lib/productMessageReference";
 
 function formatTime(iso: string): string {
   try {
@@ -312,6 +313,8 @@ export default function SellerChatThreadScreen() {
             }
             renderItem={({ item }) => {
               const mine = item.mine;
+              const productReference = parseProductMessageReference(item.text);
+              const messageBody = productReference?.body ?? item.text;
               return (
                 <View
                   style={[
@@ -335,17 +338,62 @@ export default function SellerChatThreadScreen() {
                           },
                     ]}
                   >
-                    <Text
-                      style={{
-                        color: mine
-                          ? colors.primaryForeground
-                          : colors.foreground,
-                        fontSize: 15,
-                        lineHeight: 20,
-                      }}
-                    >
-                      {item.text}
-                    </Text>
+                    {productReference ? (
+                      <Pressable
+                        testID={`chat-product-${productReference.productId}`}
+                        accessibilityRole="button"
+                        accessibilityLabel={t("chat.viewProductA11y", {
+                          name: productReference.productName,
+                        })}
+                        style={[
+                          styles.productReference,
+                          {
+                            borderBottomColor: mine
+                              ? colors.primaryForeground + "55"
+                              : colors.border,
+                          },
+                        ]}
+                        onPress={() => {
+                          if (!shopId) return;
+                          router.push(
+                            `/shops/${shopId}/add-product?productId=${productReference.productId}` as never,
+                          );
+                        }}
+                      >
+                        <Feather
+                          name="package"
+                          size={16}
+                          color={mine ? colors.primaryForeground : colors.primary}
+                        />
+                        <Text
+                          numberOfLines={2}
+                          style={[
+                            styles.productReferenceText,
+                            { color: mine ? colors.primaryForeground : colors.primary },
+                          ]}
+                        >
+                          {t("chat.viewProduct")}: {productReference.productName}
+                        </Text>
+                        <Feather
+                          name="chevron-right"
+                          size={16}
+                          color={mine ? colors.primaryForeground : colors.primary}
+                        />
+                      </Pressable>
+                    ) : null}
+                    {messageBody ? (
+                      <Text
+                        style={{
+                          color: mine
+                            ? colors.primaryForeground
+                            : colors.foreground,
+                          fontSize: 15,
+                          lineHeight: 20,
+                        }}
+                      >
+                        {messageBody}
+                      </Text>
+                    ) : null}
                     <Text
                       style={[
                         styles.bubbleTime,
@@ -462,6 +510,15 @@ const styles = StyleSheet.create({
   },
   emptyText: { fontSize: 14, textAlign: "center" },
   bubbleRow: { flexDirection: "row", marginVertical: 2 },
+  productReference: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    paddingBottom: 7,
+    marginBottom: 5,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+  },
+  productReferenceText: { flex: 1, fontSize: 13, fontWeight: "600", lineHeight: 18 },
   bubble: {
     maxWidth: "80%",
     paddingHorizontal: 14,

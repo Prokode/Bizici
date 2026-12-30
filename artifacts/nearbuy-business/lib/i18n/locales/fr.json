@@ -160,6 +160,8 @@
   "requests": {
     "emptyTitle": "Aucune demande en cours",
     "emptyHint": "Quand des clients à proximité chercheront un produit, leurs demandes apparaîtront ici.",
+    "loadFailed": "Impossible de charger les demandes à proximité.",
+    "shopUnavailable": "Impossible d’identifier la boutique sélectionnée.",
     "dismiss": "Ignorer",
     "confirmAvailability": "Confirmer la dispo",
     "metersAway": "à {{meters}} m",
@@ -262,6 +264,8 @@
     "customer": "Client",
     "noMessages": "Aucun message pour l'instant.",
     "replyPlaceholder": "Répondre au client…",
+    "viewProduct": "Voir le produit",
+    "viewProductA11y": "Voir les détails de {{name}}",
     "itemContextHint": "Les messages commençant par [Produit: …] ou [Service: …] concernent un article de votre catalogue (ref:type:id)."
   },
   "shopList": {
