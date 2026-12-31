@@ -35,6 +35,7 @@ import { AppointmentCard } from "@/components/AppointmentCard";
 import { AppointmentReviewModal } from "@/components/AppointmentReviewModal";
 import { useTranslation } from "react-i18next";
 import { parseProductMessageReference } from "@/lib/productMessageReference";
+import { parseServiceMessageReference } from "@/lib/serviceMessageReference";
 
 function formatTime(iso: string): string {
   try {
@@ -314,7 +315,23 @@ export default function SellerChatThreadScreen() {
             renderItem={({ item }) => {
               const mine = item.mine;
               const productReference = parseProductMessageReference(item.text);
-              const messageBody = productReference?.body ?? item.text;
+              const serviceReference = parseServiceMessageReference(item.text);
+              const itemReference = productReference
+                ? {
+                    type: "product" as const,
+                    id: productReference.productId,
+                    name: productReference.productName,
+                    body: productReference.body,
+                  }
+                : serviceReference
+                  ? {
+                      type: "service" as const,
+                      id: serviceReference.serviceId,
+                      name: serviceReference.serviceName,
+                      body: serviceReference.body,
+                    }
+                  : null;
+              const messageBody = itemReference?.body ?? item.text;
               return (
                 <View
                   style={[
@@ -338,13 +355,15 @@ export default function SellerChatThreadScreen() {
                           },
                     ]}
                   >
-                    {productReference ? (
+                    {itemReference ? (
                       <Pressable
-                        testID={`chat-product-${productReference.productId}`}
+                        testID={`chat-${itemReference.type}-${itemReference.id}`}
                         accessibilityRole="button"
-                        accessibilityLabel={t("chat.viewProductA11y", {
-                          name: productReference.productName,
-                        })}
+                        accessibilityLabel={
+                          itemReference.type === "product"
+                            ? t("chat.viewProductA11y", { name: itemReference.name })
+                            : t("chat.viewServiceA11y", { name: itemReference.name })
+                        }
                         style={[
                           styles.productReference,
                           {
@@ -356,12 +375,14 @@ export default function SellerChatThreadScreen() {
                         onPress={() => {
                           if (!shopId) return;
                           router.push(
-                            `/shops/${shopId}/add-product?productId=${productReference.productId}` as never,
+                            (itemReference.type === "product"
+                              ? `/shops/${shopId}/add-product?productId=${itemReference.id}`
+                              : `/shops/${shopId}/edit-service?serviceId=${itemReference.id}`) as never,
                           );
                         }}
                       >
                         <Feather
-                          name="package"
+                          name={itemReference.type === "product" ? "package" : "briefcase"}
                           size={16}
                           color={mine ? colors.primaryForeground : colors.primary}
                         />
@@ -372,7 +393,10 @@ export default function SellerChatThreadScreen() {
                             { color: mine ? colors.primaryForeground : colors.primary },
                           ]}
                         >
-                          {t("chat.viewProduct")}: {productReference.productName}
+                          {itemReference.type === "product"
+                            ? t("chat.viewProduct")
+                            : t("chat.viewService")}
+                          : {itemReference.name}
                         </Text>
                         <Feather
                           name="chevron-right"

@@ -266,6 +266,8 @@
     "replyPlaceholder": "Répondre au client…",
     "viewProduct": "Voir le produit",
     "viewProductA11y": "Voir les détails de {{name}}",
+    "viewService": "Voir le service",
+    "viewServiceA11y": "Voir les détails du service {{name}}",
     "itemContextHint": "Les messages commençant par [Produit: …] ou [Service: …] concernent un article de votre catalogue (ref:type:id)."
   },
   "shopList": {
